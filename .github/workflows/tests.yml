@@ -40,3 +40,18 @@ jobs:
         run: tidystage --version
       - if: matrix.python != '3.8'
         run: escape-files demo
+
+  browser:
+    name: Offline samples, recovery and history
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check the pages served to visitors
+        run: |
+          npm install --prefix "$RUNNER_TEMP/web" --no-audit --no-fund --ignore-scripts playwright@1.62.1
+          export NODE_PATH="$RUNNER_TEMP/web/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          node tests/browser.cjs

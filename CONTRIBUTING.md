@@ -1,6 +1,6 @@
 # Contributing
 
-Start from the source tree with a supported Python 3 interpreter. No runtime or test packages are required.
+Start from the source tree with a supported Python 3 interpreter. The core Python tests use the standard library.
 
 ```sh
 python3 -B -m unittest discover -s tests -v
@@ -11,6 +11,10 @@ python3 dist/tidystage.pyz demo
 ```
 
 The last two commands rebuild and verify the portable Python application and offline example. The build records 22 previews, omitting machine-specific IDs. The web sources are under `web/`. Keep the bundled Inter font license with distribution files.
+
+## Browser checks
+
+The [offline sample tests](tests/browser.cjs) also run in GitHub Actions. To run them locally, install Playwright 1.62.1 with Node.js in a temporary directory outside the project. Set `NODE_PATH` to that directory’s `node_modules` and `CHROMIUM_PATH` to a Chromium executable. From the repository root run `node tests/browser.cjs`. The test opens the generated HTML offline at 320, 390 and 1,280 pixels in English and Traditional Chinese. It downloads the two sample reports to a temporary browser profile and independently compares all eight digests.
 
 ## A useful first contribution
 
