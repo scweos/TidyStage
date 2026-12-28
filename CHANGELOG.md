@@ -1,5 +1,12 @@
 # Changes
 
+## 0.5.0b1 · Background tracking
+
+- Track separate local folders at the same time. Pause, resume or remove each one independently.
+- On macOS, close the window and reopen it from the menu bar. Enable Open at Login on macOS 13 and later.
+- Choose US English, Traditional Chinese (Taiwan), French or Ukrainian. The desktop app remembers the language locally.
+- Build and verify a universal Mac disk image. Developer ID signing and notarization are pending.
+
 ## 0.4.0b1 · Versions
 
 - Track a selected local folder and its subfolders while TidyStage runs. Reopen the last enabled folder on launch.

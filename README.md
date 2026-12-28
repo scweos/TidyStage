@@ -16,6 +16,12 @@ On macOS, enable **Add Finder copy IDs** to distinguish identical copies. This w
 
 ![A Word revision, its source copy and the first recorded file](docs/versions-en.png)
 
+## Keep folders in view
+
+Choose **Versions → Folders → Add folder** and start tracking each folder once. Each gets its own history. Switching views or using the sample leaves the other folders running. Select a folder to pause or resume it.
+
+On a Mac, close the window to keep tracking from the menu bar. **Quit TidyStage** stops all observers. To start automatically after you sign in, move the app to **Applications**, open it there and select **Open at Login** in the menu bar (macOS 13 or later). If macOS requests approval, allow the login item in System Settings.
+
 ## Which copy should stay?
 
 Two files named `agenda.txt` give different room numbers. A third file, `welcome.txt`, matches one of them byte for byte. Which copy belongs in the course folder?
@@ -32,11 +38,13 @@ On the desktop, open TidyStage and choose **Try a sample**. It creates eight fil
 
 ## Getting started
 
-This is the **0.4.0b1 desktop beta**. The desktop packages are local test builds. A public release is pending. If you received a package, use the instructions below. The app opens in English. Select **繁體中文** to switch to Traditional Chinese.
+**0.5.0b1 · Local test build.** The Mac disk image has an ad hoc signature and has not been notarized. No public release is available yet.
+
+Use the language menu at the top right for **English (US)**, **繁體中文（臺灣）**, **Français** or **Українська**. TidyStage remembers your choice on this device.
 
 | System | Open the application | Verification |
 | --- | --- | --- |
-| macOS 12 or later, Apple silicon or Intel | Extract the universal ZIP and double-click **TidyStage.app**. | Tested on macOS 15.8 using Apple silicon and Rosetta. Ad hoc signature only. |
+| macOS 12 or later, Apple silicon or Intel | Open the DMG, drag **TidyStage** into **Applications**, eject the image and open the installed app. | Tested on macOS 15.8 using Apple silicon and Rosetta. Ad hoc signature only. |
 | Windows 10/11, x64 | Extract **all** files. Keep `runtime` beside **TidyStage.exe**, then double-click the app. Requires [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). | Cross-compiled. Native testing and publisher signing pending. |
 | Debian 12 or Ubuntu 24.04 desktop | Open the `.deb` in the system installer, install its dependencies, then open **TidyStage** from Applications. | Package structure checked. Installation and GTK runtime testing pending. |
 
