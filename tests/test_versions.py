@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 from desktop.documents import features
 from desktop.worker import Session, Problem, ignored
-from desktop.versions import Versions, HistoryError, MAC
+from desktop.versions import Versions, HistoryError, MAC, matches_handle, stamp
 
 if MAC:
     from desktop import macids
@@ -241,6 +241,19 @@ class HistoryTest(unittest.TestCase):
             os.link(f, self.folder / "another")
         self.t.start(background=False)
         self.assertEqual(set(self.t.active), {"normal"} if os.name == "nt" else set())
+
+    def test_windows_path_and_handle_may_report_different_ctime(self):
+        metadata = self.put("report.txt", b"notes").lstat()
+        expected = stamp(metadata)
+        expected[4] += 123456789
+        with patch("desktop.versions.sys.platform", "win32"):
+            self.assertTrue(matches_handle(metadata, expected))
+            for index in (0, 1, 2, 3, 5):
+                changed = expected.copy()
+                changed[index] += 1
+                self.assertFalse(matches_handle(metadata, changed))
+        with patch("desktop.versions.sys.platform", "darwin"):
+            self.assertFalse(matches_handle(metadata, expected))
 
     def test_incremental_and_filter(self):
         for n in range(67):

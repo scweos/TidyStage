@@ -73,10 +73,21 @@ def digest(obj):
     ).hexdigest()
 
 
+def matches_handle(st, expected):
+    """Compare an open handle with the identity observed through the path."""
+    actual = stamp(st)
+    if sys.platform == "win32":
+        # CPython issue 157671: stat and fstat can use different clocks for
+        # ctime. Compare ctime only within one API, never across the two.
+        return actual[:4] == expected[:4] and actual[5:] == expected[5:]
+    return actual == expected
+
+
 def safe_open(root, name, expected):
     relative(name)
     path = checked(root, name)
-    if not plain(path.lstat()):
+    before = path.lstat()
+    if not plain(before) or stamp(before) != expected:
         raise ValueError("File changed")
     flag = (
         os.O_RDONLY
@@ -99,7 +110,7 @@ def safe_open(root, name, expected):
         fd = os.open(path, flag)
     stream = os.fdopen(fd, "rb")
     st = os.fstat(fd)
-    if not plain(st) or stamp(st) != expected:
+    if not plain(st) or not matches_handle(st, expected):
         stream.close()
         raise ValueError("File changed")
     return stream
@@ -456,13 +467,14 @@ class Versions:
     def read(self, path, stamp0):
         h = hashlib.sha256()
         with safe_open(self.root, path, stamp0) as stream:
+            opened = stamp(os.fstat(stream.fileno()))
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 if self.stop.is_set():
                     raise Cancelled()
                 h.update(chunk)
             shape = documents.features(stream, path, bytes.fromhex(self.salt))
             marker = macids.read(stream.fileno()) if self.markers else ""
-            if stamp(os.fstat(stream.fileno())) != stamp0:
+            if stamp(os.fstat(stream.fileno())) != opened:
                 raise ValueError("File changed")
         return h.hexdigest(), shape, marker
 
