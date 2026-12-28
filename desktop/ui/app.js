@@ -2,6 +2,11 @@
 const $ = (q) => document.querySelector(q),
   el = (id) => document.getElementById(id);
 const paths = {
+  equal: "M6 9h12M6 15h12",
+  reset: "M3 10a9 9 0 1 1 2 8M3 3v7h7M12 7v6l3 1",
+  fingerprint:
+    "M4 8C6 2 16 0 20 7M2 14C2 5 15 2 20 11l1 5M7 21c2-2 3-7 3-9s4-3 4 1c0 2 0 5 2 8M12 15a15 15 0 0 1-1 7M4 18c2-3 1-5 2-7 3-6 11-4 11 2 0 2 .5 4 2 6",
+
   dedup:
     "M9 8h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM16 5v-.5A1.5 1.5 0 0 0 14.5 3h-10A1.5 1.5 0 0 0 3 4.5v10A1.5 1.5 0 0 0 4.5 16H5",
   organize: "M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z",
@@ -49,8 +54,10 @@ function escapeHTML(v) {
 const esc = escapeHTML,
   doc = document.documentElement,
   panel = el("panel");
-let tw = false,
-  dark = matchMedia("(prefers-color-scheme:dark)").matches;
+const trial = window.TidyTrial;
+let tw = doc.lang === "zh-TW",
+  dark = false,
+  landing = false;
 const L = (en, tc) => (tw ? tc : en);
 const title = (k) =>
   ({
@@ -78,6 +85,7 @@ const explain = (k) =>
       "先檢查這個資料夾最近一次的操作，再決定是否復原。",
     ),
   })[k];
+let restoreScroll = null;
 let state = null,
   plan = null,
   busy = "",
@@ -102,10 +110,11 @@ const prefs = {
   undo: {},
 };
 const submit = (x) => {
+  if (trial) return trial.send(x);
   if (window.chrome?.webview) window.chrome.webview.postMessage(x);
   else window.webkit.messageHandlers.stage.postMessage(x);
 };
-if (window.chrome?.webview)
+if (!trial && window.chrome?.webview)
   window.chrome.webview.addEventListener("message", (e) =>
     window.receive(e.data),
   );
@@ -239,6 +248,7 @@ window.receive = (m) => {
   busy = "";
   if (m.kind === "hello") {
     version = m.version;
+    if (trial) return request("sample");
     render();
     return;
   }
@@ -255,6 +265,7 @@ window.receive = (m) => {
       name: m.name,
     };
   if (m.kind === "folder") {
+    landing = false;
     reset();
     if (state.pending) mode = "undo";
     if (mode === "dedup" || mode === "undo" || state.sample) preview();
@@ -283,59 +294,97 @@ window.receive = (m) => {
   }
   render();
 };
+const tools = () => [
+  ["dedup", L("Duplicates", "重複檔案")],
+  ["organize", L("Organize", "分類整理")],
+  ["rename", L("Rename", "重新命名")],
+  ["undo", L("Undo", "復原")],
+];
 function nav() {
-  el("rail").innerHTML =
-    `<div class="brand">${el("icon").innerHTML}<span>TidyStage</span></div>
- <div class="group">${L("Workspace", "工作區")}</div>${["dedup", "organize", "rename"].map((k) => button(k, title(k), k, k === mode ? "current" : "", `title="${title(k)}" aria-label="${title(k)}" aria-pressed="${k === mode}"`)).join("")}
- <div class="sep"></div>${button("undo", title("undo") + (state?.batches ? " (" + state.batches + ")" : ""), "undo", mode === "undo" ? "current" : "", `title="${title("undo")}" aria-label="${title("undo")}"`)}
- <div class="grow"></div>${state ? button("sample", state.sample ? L("Reset sample", "重設範例") : L("Try a sample", "試用範例"), "play", "", `aria-label="${state.sample ? L("Reset sample", "重設範例") : L("Try a sample", "試用範例")}"`) : ""}${button("help", L("Help & recovery", "說明與復原"), "help", "", `aria-label="${L("Help", "使用說明")}"`)}
- <small>TidyStage　${esc(version)}</small>`;
+  const hasPlan = state && !landing;
+  const sampleAction = state?.sample
+    ? L("Reset sample", "重設範例")
+    : L("Try a sample", "試用範例");
+  const tool = (id, k, name) =>
+    button(id, "", k, "slot", `aria-label="${name}" title="${name}"`);
   el("bar").innerHTML =
-    `<div class="trail"><span class="optional">${L("Workspace", "工作區")}</span>${icon("right")}<b>${title(mode)}</b></div><div class="grow"></div>
- ${button("theme", "", dark ? "sun" : "moon", "slot", `aria-label="${L("Toggle appearance", "切換顯示模式")}" title="${L("Toggle appearance", "切換顯示模式")}"`)}
- ${button("lang", tw ? "English" : "繁體中文", "globe", "border")}`;
+    `<div class="brand">${el("icon").innerHTML}TidyStage</div>
+    <nav aria-label="${L("Tools", "檔案工具")}">${tools()
+      .map(([k, t]) =>
+        button(
+          k,
+          t,
+          k,
+          k === mode ? "current" : "",
+          `title="${title(k)}" aria-label="${title(k)}" aria-pressed="${k === mode}"`,
+        ),
+      )
+      .join("")}</nav>
+    <div class="utilities">${hasPlan ? tool("sample", state.sample ? "reset" : "play", sampleAction) : ""}
+    ${tool("help", "help", L("Help & recovery", "說明與復原"))}
+    ${tool("theme", dark ? "sun" : "moon", L("Toggle appearance", "切換顯示模式"))}
+    ${button("lang", tw ? "English" : "繁體中文", "globe", "language")}</div>`;
   doc.lang = tw ? "zh-TW" : "en";
   doc.toggleAttribute("data-dark", dark);
+  doc.toggleAttribute("data-home", !hasPlan && !busy);
   if (busy)
     document
-      .querySelectorAll("aside button:not([data-go=help]),[data-go=lang]")
+      .querySelectorAll("#bar button:not([data-go=theme])")
       .forEach((b) => (b.disabled = true));
 }
 function welcome() {
-  const steps = [
-    [
-      "search",
-      L("Compare contents", "比對內容"),
+  const words = {
+    dedup: [
+      L("Keep the<br>right copy.", "找出重複檔案，<br>留下需要的那份。"),
       L(
-        "Files with the same size get a SHA-256 check. A different filename can still hide a copy.",
-        "先比對大小，再為大小相同的檔案計算 SHA-256。檔名不同，內容也可能一樣。",
+        "Compare files by content. Choose which copy stays in place and review every move before it happens.",
+        "比對檔案內容，選擇要保留的版本。每份檔案會移到哪裡，都能先看過再決定。",
       ),
     ],
-    [
-      "box",
-      L("Keep the right copy", "挑選要保留的檔案"),
+    organize: [
+      L("Sort by<br>file type.", "依檔案類型<br>分類整理。"),
+      explain("organize"),
+    ],
+    rename: [
+      L("Rename files<br>in order.", "整批檔案，<br>依序命名。"),
+      explain("rename"),
+    ],
+    undo: [
+      L("Restore your<br>last batch.", "復原上一次<br>整理的檔案。"),
       L(
-        "Choose what stays. Selected copies move into a local holding folder and still use disk space.",
-        "選擇留在原處的檔案。其他勾選的副本會移到本機暫存區，仍佔用磁碟空間。",
+        "Choose the folder you used before. Check the original paths and restore the latest batch together.",
+        "選擇上次整理的資料夾。核對原始路徑後，就能整批復原。",
       ),
     ],
-    [
-      "undo",
-      L("Undo a batch", "整批復原"),
-      L(
-        "Reopen the same folder to restore a batch. TidyStage stops if a file changed or a path is occupied.",
-        "重新開啟同一個資料夾即可復原。如果檔案變更或原路徑已有檔案，程式會停止操作。",
-      ),
-    ],
-  ];
-  return `<div class="intro"><div><div class="kicker">${L("Local file manager", "本機檔案管理")}</div>
- <h1>${mode === "dedup" ? L("Which copy<br>should you keep?", "該留下哪一份？") : title(mode)}</h1>
- <p>${mode === "dedup" ? L("Compare files in a folder and review every move. Try it first with eight sample files.", "比對資料夾中的檔案，逐一確認移動位置。你可以先用 8 份範例檔案試做。") : explain(mode)}</p>
- <div class="row">${choose()}${mode === "undo" ? "" : sample()}</div></div>${el("art").innerHTML}</div>
- <div class="stepsTitle"><h2>${L("How it works", "使用方式")}</h2></div><div class="steps">${steps.map(([i, t, p]) => `<div class="step"><div class="row">${icon(i)}<h3>${t}</h3></div><p>${p}</p></div>`).join("")}</div>`;
+  }[mode];
+  const resume = state && landing;
+  return `<div class="welcome"><div class="intro">
+    <div class="introcopy"><h1>${words[0]}</h1><p>${words[1]}</p>
+    <div class="row">${trial ? "" : choose()}${resume ? button("resume", L("Resume", "繼續整理"), "arrow", "border") : ""}</div></div>
+    <div class="illustration">${el("art").innerHTML}</div></div>
+    ${
+      mode === "undo"
+        ? ""
+        : `<div class="practice"><div class="miniatures">${paper("agenda.txt")}${paper("rubric.csv")}</div>
+      <div class="grow"><h2>${L("Course handover", "課程資料交接")}</h2>
+      <p>${L("Practice with 8 temporary files. Your own folders stay untouched.", "用 8 份暫存檔案試做，不會變更你的資料夾。")}</p></div>${sample()}</div>`
+    }
+  </div>`;
+}
+function paper(path) {
+  const ext = path.includes(".") ? path.split(".").pop().toLowerCase() : "";
+  const kind = /^(xlsx?|csv|tsv|ods|numbers)$/.test(ext)
+    ? "gridfile"
+    : /^(pptx?|pdf|key)$/.test(ext)
+      ? "slide"
+      : /^(png|heic|jpe?g|gif|webp|svg)$/.test(ext)
+        ? "photo"
+        : "doc";
+  const label = /^[a-z0-9]{1,4}$/.test(ext) ? ext.toUpperCase() : "";
+  return `<span class="sheet ${kind}" aria-hidden="true"><i></i><em>${label}</em></span>`;
 }
 function settings() {
-  if (mode === "undo") return "";
+  if (mode === "undo" || (mode === "dedup" && plan)) return "";
   const p = prefs[mode];
   const field = (k, t) =>
     `<label class="opt">${t}<input data-pref="${k}" type="${k === "start" ? "number" : "text"}" maxlength="80" min="0" max="99999999" value="${esc(p[k])}"></label>`;
@@ -347,18 +396,38 @@ function settings() {
  ${mode === "organize" && p.recursive ? `<div class="message">${icon("warn")}<p>${L("Files from subfolders will be grouped together at the top level. Check the proposed paths.", "子資料夾中的檔案會集中歸到最上層，請確認每個檔案的目的地。")}</p></div>` : ""}`;
 }
 function card() {
-  return `<div class="row actionrow"><div><h1>${title(mode)}</h1><p class="hint">${explain(mode)}</p></div></div>
- <div class="folder">${icon("folder")}<div class="grow">
- <strong class="truncate">${state.sample ? sampleLabel() : esc(state.name)}</strong>
- <div class="path sub truncate" title="${esc(state.folder)}">${state.sample ? L("8 original files · Temporary practice folder", "8 份原始檔案 · 練習用暫存資料夾") : esc(state.folder)}</div></div>
- ${state.sample ? '<span class="pill">' + L("Sample", "範例") + "</span>" : ""}${button("choose", L("Change folder", "更換資料夾"), "", "border")}</div>`;
+  const name = state.sample
+    ? L("Course handover", "課程資料交接")
+    : esc(state.name);
+  const desc =
+    mode === "dedup" && plan
+      ? L(
+          `${fmt(plan.files)} scanned · ${fmt(plan.groups)} ${plan.groups === 1 ? "matching group" : "matching groups"}`,
+          `掃描 ${fmt(plan.files)} 份檔案，找到 ${fmt(plan.groups)} 組重複檔案`,
+        )
+      : explain(mode);
+  return `<div class="folder">
+    <div class="panorama">${el("scene").innerHTML.replace("890 410", "890 380").replace("<svg ", "<svg preserveAspectRatio='xMidYMid slice' ")}</div>
+    <div class="folderinfo"><div class="crumbs">${button("back", L("Home", "首頁"), "left", "back")}${icon("right")}<span class="truncate" title="${state.sample ? sampleLabel() : esc(state.folder)}">${state.sample ? (trial ? L("Browser sample", "瀏覽器試用") : L("Sample folder", "範例資料夾")) : esc(state.folder)}</span></div>
+    <div class="name"><h1 class="truncate" title="${name}">${name}</h1>${trial ? button("inventory", L("View files", "查看檔案"), "folder", "switch") : button("choose", L("Change folder", "更換資料夾"), "folder", "switch")}</div>
+    <p>${desc}${mode === "dedup" && plan?.skipped ? L(" · " + fmt(plan.skipped) + " skipped", "，略過 " + fmt(plan.skipped) + " 項") : ""}</p></div></div>`;
+}
+function showDigest(index) {
+  const move = plan.moves[index];
+  const group = plan.moves.filter((m) => m.sha256 === move.sha256);
+  panel.innerHTML = `<div class="stamp">${icon("fingerprint")} SHA-256</div>
+    <h2 id="title">${L("Matching files", "內容相同的檔案")}</h2>
+    <p>${L("Each file below has the same size and SHA-256 digest. Choose the path you need to keep.", "以下檔案的大小和 SHA-256 摘要都相同。請依照用途，決定要保留哪一份。")}</p>
+    <code class="digest">${esc(move.sha256)}</code>${trial ? trial.inspect(move.keep) : ""}<div class="list">${[move.keep, ...group.map((m) => m.from)].map((p) => `<div class="pair">${paper(p)}<span>${file(p)}</span>${bytes(move.bytes)}</div>`).join("")}</div>
+    <div class="row end">${button("close", L("Done", "完成"), "", "primary")}</div>`;
+  panel.showModal();
 }
 function notice() {
   if (problem)
     return `<div role="alert" class="message">${icon("warn")}<div class="grow"><h3>${L("Check before continuing", "請先確認")}</h3><p>${issue(problem)}</p></div>${state?.batches && mode !== "undo" ? button("undo", L("Review undo", "預覽復原內容"), "undo", "border") : ""}</div>`;
   if (!done) return "";
   const restore = done.action === "undo";
-  return `<div class="message ok" role="status">${icon("complete")}<div class="grow"><h3>${restore ? L("Batch restored", "已復原整批操作") : L("Batch complete", "本批操作已完成")}</h3><p>${done.verified ? L("All 8 original paths and file contents verified.", "已核對全部 8 份原始檔案的路徑與內容。") : L(`Files moved: ${done.count}.`, `已移動 ${done.count} 份檔案。`)} ${done.action === "dedup" ? L("The copies are still on disk.", "副本仍保留在磁碟中。") : ""}</p></div>${state.batches ? button("undo", L("Review undo", "預覽復原內容"), "undo", "border") : button("dedup", L("Find duplicates", "找出重複檔案"), "dedup", "border")}</div>`;
+  return `<div class="message ok" role="status">${icon("complete")}<div class="grow"><h3>${restore ? L("Batch restored", "已復原整批操作") : L("Batch complete", "本批操作已完成")}</h3><p>${done.verified ? L("All 8 original paths and file contents verified.", "已核對全部 8 份原始檔案的路徑與內容。") : L(`Files moved: ${done.count}.`, `已移動 ${done.count} 份檔案。`)} ${done.action === "dedup" ? (trial ? L("Your files were not accessed.", "這次操作未讀取你的檔案。") : L("The copies are still on disk.", "副本仍保留在磁碟中。")) : ""}</p></div>${state.batches ? button("undo", L("Review undo", "預覽復原內容"), "undo", "border") : button("dedup", L("Find duplicates", "找出重複檔案"), "dedup", "border")}</div>`;
 }
 function meter(m = {}) {
   if (!el("meter")) return;
@@ -385,7 +454,7 @@ function render() {
   const canStop = ["preview", "keep"].includes(busy);
   let html = busy
     ? `<div role="status" class="progress"><h2 id="phase"></h2><div class="meter" id="meter"></div><p id="amount"></p><p>${busy === "apply" ? L("Please keep this window open until the batch finishes.", "請等操作結束後再關閉視窗。") : L("Scanning leaves your files in place.", "目前僅預覽，檔案會留在原處。")}</p>${canStop ? button("cancel", L("Cancel scan", "取消掃描"), "", "border") : ""}</div>`
-    : !state
+    : !state || landing
       ? notice() + welcome()
       : card() +
         notice() +
@@ -396,7 +465,11 @@ function render() {
   el("content").innerHTML = '<div class="page">' + html + "</div>";
   el("content").scrollTop = 0;
   if (busy) meter();
-  if (plan && !busy) results();
+  if (plan && !busy && !landing) results();
+  if (!busy && restoreScroll !== null) {
+    if (!problem && plan) el("content").scrollTop = restoreScroll;
+    restoreScroll = null;
+  }
   footer();
 }
 function results() {
@@ -413,7 +486,18 @@ function results() {
       : "") +
     stat(plan.changes, L(plan.changes === 1 ? "change" : "changes", "待變更")) +
     (plan.skipped ? stat(plan.skipped, L("skipped", "已略過")) : "");
-  tab.innerHTML = `<div class="toolbar"><div class="stats">${counts}</div>${plan.changes ? `<label class="search">${icon("search")}<input type="search" id="filter" aria-label="${L("Search paths", "搜尋路徑")}" placeholder="${L("Search paths", "搜尋路徑")}" value="${esc(query)}"></label>` : ""}</div><div id="rows"></div>`;
+  const isDuplicate = mode === "dedup";
+  const tools = isDuplicate
+    ? `<h2>${L("Matching files", "比對結果")}</h2>`
+    : `<div class="stats">${counts}</div>`;
+  const selects =
+    plan.changes && mode !== "undo"
+      ? `<button type="button" class="selecttoggle" data-go="${chosen.size === plan.moves.length ? "none" : "all"}"></button>`
+      : "";
+  tab.innerHTML = `<div class="toolbar">${tools}<div class="grow"></div>
+    ${selects}${plan.changes ? `<label class="search">${icon("search")}<input type="search" id="filter" aria-label="${L("Search paths", "搜尋路徑")}" placeholder="${L("Search paths", "搜尋路徑")}" value="${esc(query)}"></label>` : ""}
+    ${isDuplicate ? `<label class="check"><input type="checkbox" data-pref="recursive" ${prefs.dedup.recursive ? "checked" : ""}>${L("Subfolders", "包含子資料夾")}</label>${button("preview", "", "refresh", "border refresh", `aria-label="${L("Scan again", "重新掃描")}" title="${L("Scan again", "重新掃描")}"`)}` : ""}
+  </div><div id="rows"></div>`;
   if (!plan.changes) {
     el("rows").innerHTML =
       `<div class="empty">${icon("complete", "large")}<h3>${plan.journal ? L("All files are already back", "所有檔案已回到原處") : mode === "undo" ? L("No batches to undo", "沒有可復原的操作") : mode === "dedup" ? L("No matching copies found", "未找到內容相同的副本") : L("No changes needed", "沒有需要變更的項目")}</h3><p>${plan.journal ? L("Finish undo to close the interrupted journal.", "上次操作中斷了。請先完成復原，程式會一併更新操作紀錄。") : L("Check the current folder and subfolder setting. Hidden items and links are excluded.", "請確認資料夾和子資料夾設定。隱藏項目與連結不在掃描範圍內。")}</p>${mode === "undo" ? button("dedup", L("Find duplicates", "找出重複檔案"), "dedup", "border") : ""}</div>`;
@@ -435,6 +519,7 @@ function rows() {
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push({ ...m, i });
   });
+  const groupOrder = new Map([...groups.keys()].map((v, i) => [v, i + 1]));
   const text = query.toLowerCase().trim();
   let filtered = [...groups.values()].filter(
     (g) =>
@@ -450,28 +535,52 @@ function rows() {
   page = Math.min(page, Math.max(0, count - 1));
   const cb = (i) =>
     `<input type="checkbox" data-index="${i}" aria-label="${esc(plan.moves[i].from)}" ${chosen.has(i) ? "checked" : ""}>`;
-  const entry = (
-    p,
-    size,
-    k,
-    idx,
-  ) => `<div class="entry">${k ? icon("lock") : cb(idx)}<div class="grow"><strong>${file(p.split("/").pop())}</strong>
- <div class="sub">${file(p.includes("/") ? p.slice(0, p.lastIndexOf("/")) + "/" : "./")}　${bytes(size)}</div></div>
- <div class="status">${k ? ' <span class="pill">' + L("Keep here", "留在原處") + "</span>" : `<span class="pill ${chosen.has(idx) ? "amber" : "neutral"}">${chosen.has(idx) ? L("Stage", "移至暫存區") : L("Skip", "略過")}</span>${button("keep", L("Keep this one", "改留這份"), "", "border", 'data-id="' + idx + '"')}`}</div></div>`;
-  const top = undo
-    ? ""
-    : `<div class="listhead">${button("all", L("Select all", "全部選取"))}${button("none", L("Clear all", "全部取消"))}<span class="grow"></span>${ded ? L("Checked copies move to a holding folder.", "勾選的副本會移至本機暫存區。") : L("Current path → New path", "原路徑 → 新路徑")}</div>`;
+  const entry = (p, size, k, idx) => {
+    const folder = p.includes("/")
+      ? p.slice(0, p.lastIndexOf("/"))
+      : state.sample
+        ? L("Course handover", "課程資料交接")
+        : state.name;
+    const stage = chosen.has(idx);
+    return `<div class="entry ${k ? "keeper" : stage ? "candidate" : "skipped"}">
+      ${paper(p)}<div class="grow">
+      <strong>${file(p.split("/").pop())}</strong>
+      <div class="sub" title="${esc(p)}">${icon("folder")}${file(folder)}</div></div>
+      ${
+        k
+          ? `<span class="fixed">${icon("check")}${L("Keep", "留在原處")}</span>`
+          : `<div class="status"><label class="choice">${cb(idx)}${stage ? L("Stage copy", "暫存副本") : L("Skip", "略過")}</label>
+        ${button("keep", L("Keep this one", "改留這份"), "", "swap", 'data-id="' + idx + '"')}</div>`
+      }</div>`;
+  };
+  const top =
+    !ded && !undo
+      ? `<div class="listhead">${icon("file")}${L("Current path", "原路徑")}<span class="grow"></span>${L("New path", "新路徑")}<span class="grow"></span></div>`
+      : "";
   const html = filtered
     .slice(page * per, (page + 1) * per)
     .map((g, i) => {
       const m = g[0];
       if (!ded)
-        return `<div class="pair">${undo ? icon("undo") : cb(m.i)}<span>${file(m.from)}</span>${icon("arrow")}<span>${file(m.to)}</span></div>`;
-      return `<div class="headrow">${icon("dedup")}${L("Group", "群組")} ${i + 1 + page * per} · ${g.length + 1} ${L("files", "份檔案")}<div class="grow"></div><code title="${m.sha256}">SHA-256　${m.sha256.slice(0, 14)}…</code></div>${entry(m.keep, m.bytes, true)}${g.map((x) => entry(x.from, x.bytes, false, x.i)).join("")}`;
+        return `<div class="pair">${undo ? icon("undo") : cb(m.i)}${paper(m.from)}<span>${file(m.from)}</span>${icon("arrow")}<span>${file(m.to)}</span></div>`;
+      const groupID = groupOrder.get(m.sha256);
+      const detail = button(
+        "digest",
+        "SHA-256 " + icon("right"),
+        "fingerprint",
+        "hashlink",
+        `data-id="${m.i}" title="${m.sha256}" aria-label="${L("View SHA-256 for group ", "查看 SHA-256 摘要，群組 ") + groupID}"`,
+      );
+      return `<section class="match">
+      <div class="headrow"><b>${L("Group " + groupID, "第 " + groupID + " 組")}</b><span>${L(g.length + 1 + " files · " + bytes(m.bytes) + " each", g.length + 1 + " 份檔案 · 每份 " + bytes(m.bytes))}</span><div class="grow"></div>${detail}</div>
+      <div class="duo">${entry(m.keep, m.bytes, true)}<div class="linkmark" aria-hidden="true">${icon("equal")}</div>
+        <div class="copies">${g.map((x) => entry(x.from, x.bytes, false, x.i)).join("")}</div></div></section>`;
     })
     .join("");
   el("rows").innerHTML =
-    '<div class="results">' +
+    '<div class="results' +
+    (ded ? " matches" : "") +
+    '">' +
     top +
     (html ||
       '<div class="entry">' +
@@ -492,22 +601,31 @@ const verb = () =>
         : L("Move files", "移動檔案");
 function footer() {
   const f = el("foot");
-  if (!busy && plan && (plan.changes || plan.journal)) {
+  const toggle = $(".selecttoggle");
+  if (toggle && plan) {
+    const all = chosen.size === plan.moves.length;
+    toggle.dataset.go = all ? "none" : "all";
+    toggle.textContent = all
+      ? L("Clear all", "全部取消")
+      : L("Select all", "全部選取");
+  }
+  if (!busy && !landing && plan && (plan.changes || plan.journal)) {
     const size = plan.moves.reduce(
       (s, m, i) => s + (chosen.has(i) ? m.bytes : 0),
       0,
     );
-    f.innerHTML = `<div class="grow"><b>${fmt(chosen.size)} / ${fmt(plan.changes)} ${L("selected", "項已選取")}　·　${bytes(size)}</b>
- <div class="sub">${query ? L("Selection includes hidden results.", "已選取的項目包含搜尋結果以外的檔案。") : mode === "dedup" ? L("Staging keeps all copies on disk.", "暫存後所有副本仍保留在磁碟中。") : L("Review all selected paths before applying.", "執行前請逐一檢查所選路徑。")}</div></div>
+    f.innerHTML = `<div class="round">${icon(mode === "undo" ? "undo" : "box")}</div><div class="grow"><b>${mode === "dedup" ? L(fmt(chosen.size) + (chosen.size === 1 ? " copy selected" : " copies selected"), "已選取 " + fmt(chosen.size) + " 份副本") : L(fmt(chosen.size) + " selected", "已選取 " + fmt(chosen.size) + " 項")} <span>·</span> ${bytes(size)}</b>
+ <div class="sub">${query ? L("Selection includes hidden results.", "已選取的項目包含搜尋結果以外的檔案。") : mode === "dedup" ? (trial ? L("In-memory sample. Your files stay untouched.", "只在記憶體中試做，不會變更你的檔案。") : L("Staging keeps all copies on disk.", "暫存後所有副本仍保留在磁碟中。")) : L("Review all selected paths before applying.", "執行前請逐一檢查所選路徑。")}</div></div>
  ${button("review", mode === "undo" ? L("Review undo", "確認復原內容") : L("Review changes", "確認變更內容"), "arrow", "primary", !chosen.size && !plan.journal ? "disabled" : "")}`;
   } else
-    f.innerHTML = `<div class="shield">${icon("shield")}${L("Local processing", "本機處理")}</div><div class="grow"></div><span>${state?.sample ? L("Practice files are removed when you leave the sample.", "離開範例後會清除練習檔案。") : L("No uploads. No account required.", "無須上傳檔案或登入帳號。")}</span>`;
+    f.innerHTML = `<div class="shield">${icon("shield")}${trial ? L("Browser sample", "瀏覽器試用") : L("On this device", "本機處理")}</div><div class="grow"></div><span>${state?.sample ? (trial ? L("Reload to reset the sample.", "重新載入即可重設範例。") : L("Practice files are temporary.", "範例檔案只供本次練習。")) : L("No uploads or sign-in", "無須上傳檔案或登入")}</span>`;
 }
 function help() {
+  if (trial) return trial.help();
   panel.innerHTML = `<h2 id="title">TidyStage　${esc(version)}</h2>
  <h3>${L("Start with a working copy", "先準備工作副本")}</h3><p>${L("Choose a backed-up local folder. Avoid shared drives, live sync and simultaneous edits. A move requires hard links on one volume. Hidden entries, links and common application packages are skipped.", "請使用已備份的本機資料夾。避免使用共用磁碟、即時同步資料夾或同時編輯檔案。移動檔案時須支援同一磁碟區內的硬連結。程式會略過隱藏項目、連結及常見的應用程式套件。")}</p>
  <h3>${L("What gets saved", "儲存哪些資料")}</h3><p>${L("A preview leaves your files in place. Applying a batch records relative paths and SHA-256 digests under .tidystage in the selected folder. Duplicate copies stay in .tidystage/held and still take up space. Keep this folder private.", "預覽時不移動檔案。實際執行後，相對路徑與 SHA-256 摘要會記錄在所選資料夾的 .tidystage 內。重複副本存放在 .tidystage/held，仍會佔用空間。請勿分享這個資料夾。")}</p>
- <h3>${L("Recover a batch", "復原與中斷處理")}</h3><p>${L("Choose the same folder and open Undo a batch. An interrupted move can leave two links. If recovery stops, back up the entire folder including hidden items. Keep new work separate and consult your independent backup. Empty folders and history can remain after undo.", "選取同一個資料夾，再按「復原上一批」。操作中斷可能讓同一檔案留下兩個硬連結。若無法復原，請先完整備份資料夾（含隱藏項目），另外保存新檔，再核對原先的備份。復原後可能會留下空資料夾與操作紀錄。")}</p>
+ <h3>${L("Recover a batch", "復原與中斷處理")}</h3><p>${L("Choose the same folder, then select Undo. An interrupted move can leave two links. If recovery stops, back up the entire folder including hidden items. Keep new work separate and consult your independent backup. Empty folders and history can remain after undo.", "選取同一個資料夾，再按「復原」。操作中斷可能讓同一檔案留下兩個硬連結。若無法復原，請先完整備份資料夾（含隱藏項目），另外保存新檔，再核對原先的備份。復原後可能會留下空資料夾與操作紀錄。")}</p>
  <div class="row end">${button("close", L("Close", "關閉"), "", "primary")}</div>`;
   panel.showModal();
 }
@@ -516,7 +634,7 @@ function review() {
   panel.innerHTML = `<h2 id="title">${verb()} · ${moves.length}</h2><p class="path">${state.sample ? sampleLabel() : esc(state.folder)}</p>
  <div class="list">${moves.map((m) => `<div class="pair"><span>${file(m.from)}</span>${icon("arrow")}<span>${file(m.to)}</span></div>`).join("")}</div>
  <p>${mode === "dedup" ? L("Copies move to .tidystage/held. This frees no disk space.", "副本會移到 .tidystage/held，不會釋放磁碟空間。") : mode === "undo" ? L("Restore these files to the original paths. The operation stops if a path is occupied.", "將這些檔案移回原路徑。若路徑已被佔用，程式會停止操作。") : L("The selected files will move to the paths on the right. The journal stays in this folder.", "所選檔案會移到右側路徑，操作紀錄會留在目前的資料夾。")}</p>
- ${state.sample ? `<p class="sub">${L("Only temporary sample files will change.", "只會變更暫存資料夾中的範例檔案。")}</p>` : `<label class="check"><input type="checkbox" id="accept">${L("I have a separate backup. Sync and other edits are paused.", "我已另外備份檔案，並暫停同步及其他編輯作業。")}</label>`}
+ ${state.sample ? `<p class="sub">${trial ? L("This preview uses only the eight sample files in browser memory.", "這次操作只會變更瀏覽器記憶體中的 8 份範例檔案。") : L("Only temporary sample files will change.", "只會變更暫存資料夾中的範例檔案。")}</p>` : `<label class="check"><input type="checkbox" id="accept">${L("I have a separate backup. Sync and other edits are paused.", "我已另外備份檔案，並暫停同步及其他編輯作業。")}</label>`}
  <div class="row end">${button("close", L("Cancel", "取消"), "", "border", "autofocus")}${button("apply", verb(), mode === "undo" ? "undo" : "check", "primary", state.sample ? "" : "disabled")}</div>`;
   if (el("accept"))
     el("accept").onchange = (e) =>
@@ -535,7 +653,8 @@ document.addEventListener("input", (e) => {
         : t.value;
   reset();
   footer();
-  if (t.type === "checkbox") render();
+  if (t.type === "checkbox" && mode === "dedup") preview();
+  else if (t.type === "checkbox") render();
   else {
     if (el("table")) el("table").innerHTML = "";
     el("content")
@@ -552,7 +671,12 @@ document.addEventListener("change", (e) => {
   if (e.target.hasAttribute("data-index")) {
     const i = Number(e.target.dataset.index);
     e.target.checked ? chosen.add(i) : chosen.delete(i);
-    if (mode === "dedup") rows();
+    if (mode === "dedup") {
+      rows();
+      document
+        .querySelector('[data-index="' + i + '"]')
+        ?.focus({ preventScroll: true });
+    }
     footer();
   }
 });
@@ -571,11 +695,23 @@ document.addEventListener("click", (e) => {
     return submit("cancel");
   }
   if (busy) return;
+  if (g === "inventory" && trial) return trial.inventory();
+  if (g === "back") {
+    landing = true;
+    return render();
+  }
+  if (g === "resume") {
+    landing = false;
+    if (!plan && !done && (mode === "dedup" || mode === "undo"))
+      return preview();
+    return render();
+  }
+  if (g === "digest") return showDigest(Number(b.dataset.id));
   if (g === "lang") {
     tw = !tw;
     return render();
   }
-  if (g === "choose") return submit("choose");
+  if (g === "choose") return trial ? trial.inventory() : submit("choose");
   if (g === "sample") {
     if (mode === "undo") mode = "dedup";
     prefs.dedup.recursive = true;
@@ -584,7 +720,7 @@ document.addEventListener("click", (e) => {
   if (g in prefs) {
     reset();
     mode = g;
-    if (state && (g === "dedup" || g === "undo")) return preview();
+    if (state && !landing && (g === "dedup" || g === "undo")) return preview();
     render();
     return;
   }
@@ -599,6 +735,7 @@ document.addEventListener("click", (e) => {
     });
   }
   if (g === "keep") {
+    restoreScroll = el("content").scrollTop;
     waitingKeep = new Set(
       plan.moves.filter((m, i) => !chosen.has(i)).map((m) => m.from),
     );
@@ -623,7 +760,8 @@ window.addEventListener("keydown", (e) => {
     !panel.open
   ) {
     e.preventDefault();
-    submit("choose");
+    if (trial) trial.inventory();
+    else submit("choose");
   }
 });
 window.addEventListener("drop", (e) => e.preventDefault());

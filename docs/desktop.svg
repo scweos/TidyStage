@@ -3,11 +3,11 @@
 <desc id="desc">Three native shells send folder choices and actions through a local pipe to a shared Python engine. Only a confirmed plan can write a journal or move files. The undo operation validates original paths, identity and digests.</desc>
 <defs>
 <style>
-text{font:17px Inter,Arial,"PingFang TC","Microsoft JhengHei",sans-serif;fill:#38564e}.label{font:600 14px Menlo,monospace;letter-spacing:2px;fill:#007353}.h{font-size:38px;font-weight:700;fill:#102e29;letter-spacing:-1.4px}.card{fill:#fff;stroke:#bdcfc6;stroke-width:1.3}.sub{font-size:19px;font-weight:650;fill:#12372e}.s{font-size:15px}.wire,.return{fill:none;stroke:#268667;stroke-width:2;marker-end:url(#arr)}.return{stroke-dasharray:7 6}.lite{fill:#ecfcf4}.light{fill:#a8e8d0}.mono{font:15px Menlo,monospace;fill:#17674e}
+text{font:17px Inter,Arial,"PingFang TC","Microsoft JhengHei",sans-serif;fill:#354360}.label{font:600 14px Menlo,monospace;letter-spacing:2px;fill:#0a3997}.h{font-size:38px;font-weight:700;fill:#0e1c38;letter-spacing:-1.4px}.card{fill:#fff;stroke:#b9c1d3;stroke-width:1.3}.sub{font-size:19px;font-weight:650;fill:#0f2041}.s{font-size:15px}.wire,.return{fill:none;stroke:#2254b8;stroke-width:2;marker-end:url(#arr)}.return{stroke-dasharray:7 6}.lite{fill:#eaf0fe}.light{fill:#a0baf0}.mono{font:15px Menlo,monospace;fill:#134099}
 </style>
-<marker id="arr" markerHeight="9" markerWidth="9" refX="8" refY="4.5" orient="auto"><path fill="#268667" d="M0 0 9 4.5 0 9z"/></marker></defs>
-<rect width="1280" height="816" rx="28" fill="#f5f9f6"/>
-<g transform="translate(48 40)"><text class="label">TIDYSTAGE  /  DESKTOP  0.3.0rc1</text>
+<marker id="arr" markerHeight="9" markerWidth="9" refX="8" refY="4.5" orient="auto"><path fill="#2254b8" d="M0 0 9 4.5 0 9z"/></marker></defs>
+<rect width="1280" height="816" rx="28" fill="#f4f6fa"/>
+<g transform="translate(48 40)"><text class="label">TIDYSTAGE  /  DESKTOP  0.3.0rc2</text>
 <text class="h" y="54">From folder selection to recovery</text>
 <text x="1184" text-anchor="end" y="50">從選擇資料夾到復原操作</text>
 <g transform="translate(0 88)">
@@ -15,12 +15,12 @@ text{font:17px Inter,Arial,"PingFang TC","Microsoft JhengHei",sans-serif;fill:#3
 <rect class="card" x="405" width="374" height="90" rx="14"/><text class="sub" x="428" y="34">Windows</text><text x="428" y="63">Win32 · WebView2 · IFileOpenDialog</text>
 <rect class="card" x="810" width="374" height="90" rx="14"/><text class="sub" x="833" y="34">Linux</text><text x="833" y="63">GTK 3 · WebKitGTK · FileChooserNative</text>
 <path class="wire" d="M187 90v34"/><path class="wire" d="M592 90v34"/><path class="wire" d="M997 90v34"/>
-<rect y="128" width="1184" height="86" rx="14" fill="#10372e"/>
+<rect y="128" width="1184" height="86" rx="14" fill="#0c1e42"/>
 <text class="sub lite" x="24" y="161">Shared interface　/　共用操作介面</text><text class="light" x="24" y="190">Folder picker → preview → selected rows → confirmation</text>
 <text class="lite" x="1159" y="161" text-anchor="end">Native host supplies the folder path.</text><text class="light" x="1159" y="190" text-anchor="end">由作業系統的選擇視窗提供資料夾路徑</text>
 <path class="wire" d="M274 214v52"/><path class="wire" d="M912 269v-52"/>
 <text class="mono" x="293" y="246">stdin · JSON requests</text><text class="mono" x="889" y="246" text-anchor="end">stdout · progress + plans</text>
-<rect y="270" width="1184" height="198" rx="15" fill="#e2f3eb" stroke="#b6d7c9"/>
+<rect y="270" width="1184" height="198" rx="15" fill="#dfe7f5" stroke="#b0bfdc"/>
 <text x="24" y="303" class="label">PYTHON  /  desktop/worker.py</text><text x="1159" y="304" text-anchor="end">共用 Python 引擎　·　預覽不移動檔案</text>
 <rect class="card" x="21" y="321" width="336" height="126" rx="10"/><text x="42" y="350" class="sub">1　Scan</text>
 <text x="42" y="380">Skip links and hidden entries.</text><text x="42" y="408">略過連結與隱藏項目，記錄檔案狀態</text>

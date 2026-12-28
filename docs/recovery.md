@@ -4,7 +4,7 @@ Use a trusted local working copy, a separate backup and one writer at a time. Ke
 
 ## From the desktop
 
-Select the same local folder, then choose **Undo a batch**. Review all paths and confirm the restore. A full batch must be restored together. An edited file, an occupied original path or missing journal data stops the operation. Reselect the same folder after a restart. The sample lives only for the current session.
+Select the same local folder, then choose **Undo**. Review all paths and confirm the restore. A full batch must be restored together. An edited file, an occupied original path or missing journal data stops the operation. Reselect the same folder after a restart. The sample lives only for the current session.
 
 ## What the application records
 
@@ -26,6 +26,6 @@ Staging retains the full data. It frees zero bytes and is not encryption, a recy
 
 ## 復原時的注意事項
 
-桌面版請重新選取同一個資料夾，按「復原上一批」，逐一確認路徑後再復原。復原時須一次處理整批檔案。重新開啟程式後，只要原本的資料夾與操作紀錄仍在，就能查閱尚未復原的批次。練習用的範例檔案會在離開範例或結束程式時清除。
+桌面版請重新選取同一個資料夾，按「復原」，逐一確認路徑後再復原。復原時須一次處理整批檔案。重新開啟程式後，只要原本的資料夾與操作紀錄仍在，就能查閱尚未復原的批次。練習用的範例檔案會在離開範例或結束程式時清除。
 
 請選擇可信任的本機資料夾，並另外備份。程式先寫入操作清單，再透過同一磁碟區的硬連結移動檔案。整批操作可能中途停止。失敗後先停止寫入，完整備份目前資料夾及隱藏紀錄，再預覽 `undo`。檔案遺失、兩處名稱同時存在或操作紀錄損壞時，請勿自行更動紀錄。暫存不會釋放空間，復原會保留空資料夾和歷史紀錄。請勿用清空 `.tidystage` 的方式解除鎖定。

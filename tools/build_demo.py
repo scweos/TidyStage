@@ -15,6 +15,7 @@ WEB = ROOT / "web"
 DOCS = ROOT / "docs"
 PKG = ROOT / "escape_file_tools"
 sys.path.insert(0, str(ROOT))
+from tools.release.build import render_ui
 from escape_file_tools import __version__
 from escape_file_tools.demo import SAMPLE, populate
 
@@ -40,6 +41,30 @@ def capture(directory, command, *flags):
     doc = json.loads(proc.stdout)
     assert doc.pop("plan_id")
     return json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True)
+
+
+def trial():
+    """Use the desktop UI with a browser-only map of the same eight samples."""
+    manifest = {
+        "files": SAMPLE,
+        "version": __version__,
+        "reference": {
+            value: hashlib.sha256(value.encode()).hexdigest()
+            for value in SAMPLE.values()
+        },
+    }
+    payload = json.dumps(manifest, ensure_ascii=False).replace("<", r"\u003c")
+    adapter = (WEB / "trial.js").read_text(encoding="utf-8")
+    css = (WEB / "trial.css").read_text(encoding="utf-8")
+    licenses = (WEB / "INTER-LICENSE.txt").read_text(encoding="utf-8")
+    page = render_ui().replace("<title>TidyStage</title>", "<title>TidyStage · Course handover</title>")
+    page = page.replace('"autofocus"', '""')
+    page = page.replace("</style>", css + "</style>", 1)
+    page = page.replace(
+        "<script>",
+        '<script type="application/json" id="trial-data">' + payload
+        + '</script><script>' + adapter + '</script><script>', 1)
+    return page.replace("</body>", '<template id="font-license">' + licenses + '</template></body>')
 
 
 def main():
@@ -100,9 +125,13 @@ def main():
                 files[f"reference/{key}.json"] = data["logs"][key]
             data[f"zip{variant}"] = b64(archive(files))
     assert len(data["logs"]) == 22
+    sample_app = trial()
+    (DOCS / "try.html").write_text(sample_app, encoding="utf-8")
+    data["trial"] = b64(sample_app.encode("utf-8"))
     parts = {
         "CSS": (WEB / "style.css").read_text(encoding="utf-8").replace(
             "@@FONT@@", b64((WEB / "inter.woff2").read_bytes())),
+        "LOGO": (ROOT / "desktop/icon.svg").read_text(encoding="utf-8"),
         "SHA": BASE, "ART": (WEB / "art.svg").read_text(encoding="utf-8"),
         "SCRIPT": (WEB / "page.js").read_text(encoding="utf-8"),
         "EVIDENCE": json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(

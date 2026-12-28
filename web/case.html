@@ -5,20 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; font-src data:; img-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; font-src data:; img-src data: blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>TidyStage — Interactive technical case study · scweos</title>
 <meta name="description" content="An interactive case study in local file management for higher education. Compare a browser demonstration with the Python source and recorded dry runs.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23008d65' d='m16 1 16 8-16 8L0 9zM0 16l4-2 12 6 12-6 4 2-16 8zm0 7 4-2 12 6 12-6 4 2-16 8z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiB2aWV3Qm94PSIwIDAgMTI4IDEyOCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBhcmlhLWhpZGRlbj0idHJ1ZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ0c0Jhc2UiIHgxPSIwLjQiIHkxPSIwIiB4Mj0iMC42OCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzYwYjVmZiIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjMzA4MGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTI0Y2UwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InRzRm9sZGVyIiB4MT0iMC41IiB5MT0iMCIgeDI9IjAuNSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzkwZTFmZiIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjMWE2MWY5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWI0M2M4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHg9IjQiIHk9IjQiIHJ4PSIzMSIgZmlsbD0idXJsKCN0c0Jhc2UpIi8+PHBhdGggZD0iTTQgNDhRNCA0MCAxNCA0MEg1Mkw2NiAyOVE3MCAyNSA4MCAyNUgxMTZRMTI0IDI1IDEyNCAzOFY5NFExMjQgMTI0IDkyIDEyNEgzNlE0IDEyNCA0IDkyWiIgZmlsbD0idXJsKCN0c0ZvbGRlcikiIG9wYWNpdHk9IjEiLz48cGF0aCBkPSJNMjMgNjRMNjQgNDMgMTA1IDY0IDY0IDg1WiIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMSIvPjxwYXRoIGQ9Ik0yMyA4MEwzMiA3NS41IDY0IDkyIDk2IDc1LjUgMTA1IDgwIDY0IDEwMVoiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjEiLz48L3N2Zz4=">
 <style>@@CSS@@</style>
 </head>
 <body>
 <a class="skip" href="#demo" data-key="skip">Skip to demo</a>
 <header id="bar">
  <div class="wrap navbar">
-  <a href="#overview" class="brand" aria-label="scweos">
-   <svg viewBox="0 0 34 34" width="34" height="34" fill="none" aria-hidden="true"><path d="M1 23.2 17 15l16 8.2-16 8.3Z" fill="#0a332b"/><path d="m1 18 16-8.3L33 18v1.9l-16 8.3-16-8.3Z" fill="var(--page)"/><path d="M1 16.4 17 8.1l16 8.3-16 8.3Z" fill="#008e62"/><path d="m1 10.8 16-8.3 16 8.3v2L17 21 1 12.8Z" fill="var(--page)"/><path d="M1 9.8 17 1.5l16 8.3-16 8.3Z" fill="#12c78c"/></svg>
-   scweos
-  </a>
+  <a href="#overview" class="brand" aria-label="TidyStage">@@LOGO@@TidyStage</a>
   <nav id="nav"><a href="#overview" class="active" data-key="top">Overview</a><a href="#demo" data-key="demo">Live demo</a><a href="#architecture" data-key="arch">Architecture</a><a href="#privacy" data-key="priv">Privacy</a></nav>
   <div class="utilities">
    <div class="language" role="group" aria-label="Language / 語言"><button id="en" lang="en" aria-pressed="true">EN</button><button id="cn" lang="zh-TW" aria-pressed="false">繁中</button></div>
@@ -31,17 +28,17 @@
  <section class="hero" id="overview">
   <div class="wrap herogrid">
    <div class="intro">
-    <div class="kicker"><span class="dash"></span><span data-key="topic">Local file toolkit</span><b>/</b><span data-key="he">v0.3.0rc1</span></div>
-    <h1>Tidy<span>Stage</span></h1>
+    <div class="kicker"><i data-i="folder"></i><span data-key="topic">Local file toolkit</span><b>/</b><span data-key="he">v0.3.0rc2</span></div>
+    <h1 data-key="headline">Which copy<br><span>should stay?</span></h1>
     <p class="lede" data-key="lead">Preview file cleanup before anything moves. Stage duplicate files, organize folders and undo the last batch.</p>
     <div class="actions">
-     <a href="#demo" class="btn primary"><i data-i="play"></i><span data-key="try">Try the demo</span></a>
-     <button class="btn subtle" id="desktop"><i data-i="layers"></i><span data-key="desktop">Desktop app</span></button>
+     <button id="tryNow" class="btn primary"><i data-i="folder"></i><span data-key="try">Open sample</span></button>
+     <button class="btn subtle" id="desktop"><i data-i="play"></i><span data-key="desktop">Desktop app</span></button>
     </div>
     <div class="origin"><button class="plain" id="getcli"><i data-i="terminal"></i><span data-key="get">Get the CLI</span></button><span aria-hidden="true"> · </span><i data-i="git"></i> <span data-key="base">Based on</span> <a target="_blank" rel="noopener noreferrer" href="https://github.com/scweos/Escape-file-tools/tree/@@SHA@@">Escape File Tools <i data-i="external"></i></a>
     </div>
    </div>
-   <button type="button" class="figure" id="layerBtn" aria-pressed="false">@@ART@@<span class="stackcontrol"><i data-i="layers"></i><span data-key="collapse">Stack layers</span></span></button>
+   <button type="button" class="figure" id="showFolder" aria-label="Open sample">@@ART@@</button>
   </div>
  </section>
  <section class="light" id="demo">
@@ -82,7 +79,7 @@
    </div>
    <p class="sub" data-key="archSub">Select a module to see the decision it makes and the Python that implements it.</p>
    <div class="blueprint"><div id="diagram"></div><div id="codepanel"></div></div>
-   <div class="rev"><span>scweos / TidyStage <b>·</b> v0.3.0rc1</span><span data-key="stdlib">Python 3.8+ · Standard library only at runtime</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/scweos/Escape-file-tools/commit/@@SHA@@"><i data-i="git"></i>Base · bfc46e0<i data-i="external"></i></a></div>
+   <div class="rev"><span>scweos / TidyStage <b>·</b> v0.3.0rc2</span><span data-key="stdlib">Python 3.8+ · Standard library only at runtime</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/scweos/Escape-file-tools/commit/@@SHA@@"><i data-i="git"></i>Base · bfc46e0<i data-i="external"></i></a></div>
   </div>
  </section>
  <section id="privacy">
@@ -94,6 +91,11 @@
  </section>
 </main>
 <footer><div class="wrap foot"><div><strong>TidyStage</strong><span>scweos</span></div><button class="plain" id="about" data-key="about">Sources &amp; licenses</button><button class="plain" data-save><i data-i="download"></i><span data-key="save">Download HTML</span></button><a href="#overview" class="plain"><span data-key="back">Back to top</span><i data-i="up"></i></a></div></footer>
+<dialog id="tryPanel" aria-label="TidyStage">
+  <div class="trialhead"><button class="plain" id="getTrial"><i data-i="download"></i><span data-key="saveTrial">Save sample app</span></button>
+  <button class="plain" id="leaveTrial" autofocus><span data-key="leave">Back to case study</span><i data-i="x"></i></button></div>
+  <iframe id="trialFrame" title="TidyStage"></iframe>
+</dialog>
 <dialog id="modal" aria-labelledby="modal-title"><div class="modal-h"><h3 id="modal-title"></h3><button class="icon-btn" id="close" autofocus><i data-i="x"></i></button></div><div id="modal-body"></div></dialog>
 <div id="note" role="status"></div><div class="sr" aria-live="polite" id="status"></div>
 <noscript>This offline demonstration needs JavaScript. 離線示範需要啟用 JavaScript。</noscript>

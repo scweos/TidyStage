@@ -1,4 +1,4 @@
-# 0.3.0rc1 · release review
+# 0.3.0rc2 · release review
 
 ## Package contents
 

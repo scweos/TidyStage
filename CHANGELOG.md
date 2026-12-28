@@ -1,5 +1,13 @@
 # Changes
 
+## 0.3.0rc2 · File comparison
+
+- Review matching files side by side and open a group to inspect its full SHA-256 digest.
+- Separate the copy that stays from those marked for staging.
+- Open the eight-file sample in a browser, inspect the files, choose a keeper, stage copies and reverse the changes in memory.
+- Refresh the desktop and standalone case study in English and Traditional Chinese (Taiwan).
+- Keep the existing planner, on-disk format and recovery checks.
+
 ## 0.3.0rc1 · TidyStage Desktop
 
 - Open a folder through the system picker, choose a keeper, search a preview, move selected files and recover the most recent batch in that folder.

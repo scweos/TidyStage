@@ -6,13 +6,15 @@
 
 Two files named `agenda.txt` give different room numbers. A third file, `welcome.txt`, matches one of them byte for byte. Which copy belongs in the course folder?
 
-Open TidyStage and choose **Try a sample**. It creates eight files in a temporary folder. Keep the attachment, stage the other copy, then choose **Undo a batch**. TidyStage checks all eight paths and contents after the last undo.
+**[Open the eight-file sample](docs/try.html)** · [Technical case study](docs/index.html)
+
+On the desktop, open TidyStage and choose **Try a sample**. It creates eight files in a temporary folder. Keep the attachment, stage the other copy, then choose **Undo**. TidyStage checks all eight paths and contents after the last undo.
 
 ![TidyStage desktop comparing course documents, reviewing two proposed moves and restoring the original files](docs/desktop.gif)
 
 ## Getting started
 
-This is the **0.3.0rc1 release candidate**. The desktop packages are local test builds. A public release is pending. If you received a package, use the instructions below. The app opens in English. Select **繁體中文** to switch to Traditional Chinese.
+This is the **0.3.0rc2 release candidate**. The desktop packages are local test builds. A public release is pending. If you received a package, use the instructions below. The app opens in English. Select **繁體中文** to switch to Traditional Chinese.
 
 | System | Open the application | Verification |
 | --- | --- | --- |
@@ -22,14 +24,14 @@ This is the **0.3.0rc1 release candidate**. The desktop packages are local test 
 
 The desktop packages need no command-line setup. Windows and macOS include the Python runtime. The Linux installer uses system Python, GTK 3 and WebKitGTK 4.1. If the system blocks an untrusted build, use the offline demonstration or wait for a signed release.
 
-**Prefer a browser?** Download [the offline case study](docs/index.html) and open it locally. Change one byte to see a duplicate group disappear. Check 22 browser previews against recorded Python runs. This page operates on samples in memory. The desktop app works on disk.
+**Prefer a browser?** Save [the eight-file exercise](docs/try.html) locally and open it in a browser. Click **View files** to read each sample. Choose **SHA-256** to see the digest for a matching pair. In [the technical case study](docs/index.html), try a second experiment. Change one byte to see a duplicate group disappear. Check 22 browser previews against recorded Python runs. This page operates on samples in memory. The desktop app works on disk.
 
 ## A first pass through your own folder
 
 1. **Choose a folder** that you have backed up. Pause sync and close files that other programs might edit.
-2. **Find duplicates** checks file sizes, then hashes equal-size candidates with SHA-256. Choose **Keep this one** to retain a different path. Clear any copies you want to leave alone.
+2. **Duplicates** checks file sizes, then hashes equal-size candidates with SHA-256. Choose **Keep this one** to retain a different path. Clear any copies you want to leave alone.
 3. **Review changes** lists every selected move, including selections hidden by search. Check the source and destination. Confirm only when you can account for each move.
-4. **Undo a batch** checks the last outstanding batch in that folder. Reopen the same folder after a restart to see its history.
+4. **Undo** checks the last outstanding batch in that folder. Reopen the same folder after a restart to see its history.
 
 **Staging frees zero bytes.** Copies remain under `.tidystage/held`. The journal records relative paths, file identifiers and digests. Keep it private. Moving files requires hard links on a single local volume. An interruption may leave a partial batch. Read [the recovery limits](docs/recovery.md) before processing working copies.
 

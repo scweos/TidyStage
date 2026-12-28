@@ -36,3 +36,9 @@ The [larger check](../tools/verify_roundtrip.py) creates 240 sets of three 64-by
 These checks do not establish throughput, crash resilience on every filesystem, adoption by a school or time savings. Windows and Linux package testing still needs to run in their respective desktop environments. A clean machine with an independently downloaded copy is the next useful test.
 
 [Desktop source](../desktop) · [CLI architecture](architecture.svg) · [Build instructions](../CONTRIBUTING.md)
+
+## What runs in the browser?
+
+The [standalone exercise](try.html) shares the desktop layout, keyboard controls and review dialog. Its [sample adapter](../web/trial.js) holds eight strings in memory. It groups them by byte length and compares SHA-256 digests using Web Crypto where available. A browser without Web Crypto can display precomputed digests for these fixed samples. The browser records simulated moves in a stack and checks the original names and contents after undo. Reload to start again.
+
+The sample adapter has no file picker, native worker or persistent journal. The [case study](index.html) compares a separate set of 22 predefined previews with output from the Python CLI. Those checks cover the recorded combinations only. They say nothing about custom rename inputs, file permissions or filesystem support.

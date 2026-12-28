@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
-<linearGradient id="b" x2=".35" y2="1"><stop stop-color="#125e52"/><stop offset="1" stop-color="#06251f"/></linearGradient>
-<linearGradient id="m" x2=".4" y2="1"><stop stop-color="#91ffdd"/><stop offset="1" stop-color="#00bf86"/></linearGradient>
-</defs><rect x="58" y="58" width="908" height="908" rx="216" fill="url(#b)" stroke="#194a42" stroke-width="6"/>
-<g stroke-linejoin="round" stroke-width="55"><path d="m229 648 283 133 283-133" fill="none" stroke="#16c696" stroke-linecap="round"/>
-<path d="m229 519 283 133 283-133" fill="none" stroke="#a9f5dd" stroke-linecap="round"/>
-<path d="M220 381 512 234 804 381 512 531Z" fill="url(#m)" stroke="#57e4b2" stroke-width="42"/></g>
-<path d="m395 380 81 45 154-90" stroke="#054b3e" stroke-width="41" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+<svg width="1024" height="1024" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="tsBase" x1="0.4" y1="0" x2="0.68" y2="1"><stop offset="0" stop-color="#60b5ff"/><stop offset="0.5" stop-color="#3080ff"/><stop offset="1" stop-color="#124ce0"/></linearGradient><linearGradient id="tsFolder" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#90e1ff"/><stop offset="0.5" stop-color="#1a61f9"/><stop offset="1" stop-color="#1b43c8"/></linearGradient></defs><rect width="120" height="120" x="4" y="4" rx="31" fill="url(#tsBase)"/><path d="M4 48Q4 40 14 40H52L66 29Q70 25 80 25H116Q124 25 124 38V94Q124 124 92 124H36Q4 124 4 92Z" fill="url(#tsFolder)" opacity="1"/><path d="M23 64L64 43 105 64 64 85Z" fill="#ffffff" opacity="1"/><path d="M23 80L32 75.5 64 92 96 75.5 105 80 64 101Z" fill="#ffffff" opacity="1"/></svg>

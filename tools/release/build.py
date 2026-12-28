@@ -63,7 +63,7 @@ def fresh(folder):
     return folder
 
 
-def web():
+def render_ui():
     ui = DESK / "ui"
     css = (
         (ui / "app.css")
@@ -76,13 +76,18 @@ def web():
     page = (ui / "app.html").read_text(encoding="utf-8")
     for k, v in (
         ("CSS", css),
+        ("SCENE", (ROOT / "web/landscape.svg").read_text(encoding="utf-8")),
         ("ART", (ROOT / "web/art.svg").read_text(encoding="utf-8")),
         ("LOGO", (DESK / "icon.svg").read_text(encoding="utf-8")),
         ("JS", (ui / "app.js").read_text(encoding="utf-8")),
     ):
         page = page.replace("@@" + k + "@@", v)
     assert "@@" not in page and len(page.encode("utf-8")) < 1000000
-    (WORK / "app.html").write_text(page, encoding="utf-8")
+    return page
+
+
+def web():
+    (WORK / "app.html").write_text(render_ui(), encoding="utf-8")
     with zipfile.ZipFile(WORK / "engine.pyz", "w") as z:
 
         def add(k, data):
@@ -135,7 +140,7 @@ def mac():
         CFBundlePackageType="APPL",
         CFBundleExecutable="TidyStage",
         CFBundleIconFile="AppIcon",
-        CFBundleVersion="3001",
+        CFBundleVersion="3002",
         CFBundleShortVersionString="0.3.0",
         CFBundleDevelopmentRegion="en",
         LSMinimumSystemVersion="12.0",
