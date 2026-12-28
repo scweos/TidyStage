@@ -241,6 +241,9 @@ def overlaps(a, b):
     return a == b or a in b.parents or b in a.parents
 
 
+LOCALES = ("en-US", "zh-TW", "fr-FR", "uk-UA")
+
+
 class Session:
     def __init__(self, store=None):
         self.store = store or private_folder()
@@ -472,9 +475,25 @@ class Session:
         verb = q.get("op")
         if verb == "sample":
             return self.select()
+        if verb == "language":
+            locale = q.get("locale")
+            if locale not in LOCALES:
+                raise Problem("refused")
+            try:
+                if not self.testing:
+                    save_pref(self.store, "language.json", locale)
+            except (OSError, HistoryError):
+                return {"kind": "language", "error": True}
+            return {"kind": "language", "locale": locale}
         if verb in ("hello", "boot"):
             self.restore()
+            locale = (
+                read_pref(self.store, "language.json", "en-US")
+                if not self.testing
+                else "en-US"
+            )
             return dict(
+                locale=locale if locale in LOCALES else "en-US",
                 kind=verb,
                 version=__version__,
                 system=sys.platform,

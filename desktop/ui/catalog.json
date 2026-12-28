@@ -1,0 +1,802 @@
+{
+  "File versions": [
+    "Versions des fichiers",
+    "Версії файлів"
+  ],
+  "Find duplicates": [
+    "Rechercher les doublons",
+    "Знайти дублікати"
+  ],
+  "Organize files": [
+    "Classer les fichiers",
+    "Упорядкувати файли"
+  ],
+  "Batch rename": [
+    "Renommer par lot",
+    "Перейменувати групу файлів"
+  ],
+  "Undo a batch": [
+    "Annuler une opération",
+    "Скасувати операцію"
+  ],
+  "Compare file contents and choose which copy stays in place.": [
+    "Comparez le contenu des fichiers et choisissez la copie à conserver.",
+    "Порівняйте вміст файлів і виберіть, яку копію залишити."
+  ],
+  "Group files in folders by extension. Review any changes to existing names.": [
+    "Classez les fichiers par extension. Vérifiez les changements de nom.",
+    "Розкладіть файли за розширенням. Перевірте зміни назв."
+  ],
+  "Number files in path order. Each file keeps its folder and last extension.": [
+    "Numérotez les fichiers par chemin. Le dossier et la dernière extension restent inchangés.",
+    "Нумерація за шляхом. Папка й останнє розширення кожного файлу збережуться."
+  ],
+  "Review the most recent batch in this folder before restoring it.": [
+    "Vérifiez la dernière opération dans ce dossier avant de l’annuler.",
+    "Перед відновленням перевірте останню операцію в цій папці."
+  ],
+  "Course handover": [
+    "Dossier de cours",
+    "Матеріали курсу"
+  ],
+  "Choose folder": [
+    "Choisir un dossier",
+    "Вибрати папку"
+  ],
+  "Try a sample": [
+    "Essayer un exemple",
+    "Спробувати приклад"
+  ],
+  "Duplicates": [
+    "Doublons",
+    "Дублікати"
+  ],
+  "Versions": [
+    "Versions",
+    "Версії"
+  ],
+  "Organize": [
+    "Classer",
+    "Сортувати"
+  ],
+  "Rename": [
+    "Renommer",
+    "Перейменувати"
+  ],
+  "Undo": [
+    "Annuler",
+    "Скасувати"
+  ],
+  "Reset sample": [
+    "Réinitialiser l’exemple",
+    "Скинути приклад"
+  ],
+  "Tools": [
+    "Outils",
+    "Інструменти"
+  ],
+  "Help & recovery": [
+    "Aide et restauration",
+    "Довідка й відновлення"
+  ],
+  "Toggle appearance": [
+    "Changer de thème",
+    "Змінити тему"
+  ],
+  "File history": [
+    "Historique des fichiers",
+    "Історія файлів"
+  ],
+  "Choose a folder to track copies and edits.": [
+    "Choisissez un dossier pour suivre les copies et les modifications.",
+    "Виберіть папку, щоб відстежувати копії та зміни."
+  ],
+  "Compare contents and choose which files to keep.": [
+    "Comparez le contenu et choisissez les fichiers à garder.",
+    "Порівняйте вміст і виберіть файли, які варто залишити."
+  ],
+  "Undo last batch": [
+    "Annuler la dernière opération",
+    "Скасувати останню операцію"
+  ],
+  "Choose the folder you used before. Check the original paths and restore the latest batch together.": [
+    "Choisissez le même dossier. Vérifiez les chemins d’origine et restaurez le dernier lot.",
+    "Виберіть ту саму папку. Перевірте початкові шляхи й відновіть останню групу файлів."
+  ],
+  "Resume": [
+    "Reprendre",
+    "Продовжити"
+  ],
+  "Course files": [
+    "Fichiers de cours",
+    "Файли курсу"
+  ],
+  "Trace three Word files.": [
+    "Suivez l’historique de trois fichiers Word.",
+    "Перегляньте історію трьох файлів Word."
+  ],
+  "Practice with 8 temporary files. Your own folders stay untouched.": [
+    "Essayez avec 8 fichiers temporaires. Vos dossiers restent intacts.",
+    "Спробуйте на 8 тимчасових файлах. Ваші папки залишаться без змін."
+  ],
+  "Prefix": [
+    "Préfixe",
+    "Префікс"
+  ],
+  "Start at": [
+    "Début",
+    "Початок"
+  ],
+  "Suffix": [
+    "Suffixe",
+    "Суфікс"
+  ],
+  "Include subfolders": [
+    "Inclure les sous-dossiers",
+    "Включити вкладені папки"
+  ],
+  "Add date": [
+    "Ajouter la date",
+    "Додати дату"
+  ],
+  "Scan again": [
+    "Relancer l’analyse",
+    "Сканувати знову"
+  ],
+  "Preview changes": [
+    "Aperçu des changements",
+    "Переглянути зміни"
+  ],
+  "Files from subfolders will be grouped together at the top level. Check the proposed paths.": [
+    "Les fichiers des sous-dossiers seront regroupés au premier niveau. Vérifiez les chemins proposés.",
+    "Файли з вкладених папок буде зібрано на верхньому рівні. Перевірте нові шляхи."
+  ],
+  "Home": [
+    "Accueil",
+    "На головну"
+  ],
+  "Browser sample": [
+    "Exemple du navigateur",
+    "Приклад у браузері"
+  ],
+  "Sample folder": [
+    "Dossier d’exemple",
+    "Тестова папка"
+  ],
+  "View files": [
+    "Voir les fichiers",
+    "Переглянути файли"
+  ],
+  "Change folder": [
+    "Changer de dossier",
+    "Змінити папку"
+  ],
+  "Matching files": [
+    "Fichiers identiques",
+    "Однакові файли"
+  ],
+  "Each file below has the same size and SHA-256 digest. Choose the path you need to keep.": [
+    "Ces fichiers ont la même taille et la même empreinte SHA-256. Choisissez le chemin à conserver.",
+    "Розмір і значення SHA-256 цих файлів збігаються. Виберіть шлях, який потрібно зберегти."
+  ],
+  "Done": [
+    "Terminé",
+    "Готово"
+  ],
+  "Check before continuing": [
+    "À vérifier avant de poursuivre",
+    "Перевірте перед продовженням"
+  ],
+  "Review undo": [
+    "Vérifier la restauration",
+    "Перевірити відновлення"
+  ],
+  "Batch restored": [
+    "Lot restauré",
+    "Файли відновлено"
+  ],
+  "Batch complete": [
+    "Opération terminée",
+    "Операцію завершено"
+  ],
+  "All 8 original paths and file contents verified.": [
+    "Les chemins et le contenu des 8 fichiers ont été vérifiés.",
+    "Шляхи й вміст усіх 8 файлів перевірено."
+  ],
+  "Your files were not accessed.": [
+    "Vos fichiers n’ont pas été consultés.",
+    "Програма не відкривала ваших файлів."
+  ],
+  "The copies are still on disk.": [
+    "Les copies sont toujours sur le disque.",
+    "Копії залишилися на диску."
+  ],
+  "Reading folder": [
+    "Lecture du dossier",
+    "Читання папки"
+  ],
+  "Comparing file contents": [
+    "Comparaison du contenu",
+    "Порівняння вмісту"
+  ],
+  "Checking the original paths": [
+    "Vérification des chemins d’origine",
+    "Перевірка початкових шляхів"
+  ],
+  "Verifying files": [
+    "Vérification des fichiers",
+    "Перевірка файлів"
+  ],
+  "Moving files": [
+    "Déplacement des fichiers",
+    "Переміщення файлів"
+  ],
+  "Checking files": [
+    "Contrôle des fichiers",
+    "Перевірка файлів"
+  ],
+  "Please keep this window open until the batch finishes.": [
+    "Gardez cette fenêtre ouverte jusqu’à la fin de l’opération.",
+    "Не закривайте вікно до завершення операції."
+  ],
+  "Scanning leaves your files in place.": [
+    "L’analyse ne déplace aucun fichier.",
+    "Під час сканування файли залишаються на місці."
+  ],
+  "Cancel scan": [
+    "Arrêter l’analyse",
+    "Зупинити пошук"
+  ],
+  "Review the latest batch": [
+    "Vérifier le dernier lot",
+    "Перевірити останню операцію"
+  ],
+  "No batches to undo": [
+    "Aucune opération à annuler",
+    "Немає операцій для скасування"
+  ],
+  "History belongs to the selected folder. Completed batches are restored in reverse order.": [
+    "L’historique est propre à chaque dossier. La restauration commence par le dernier lot.",
+    "Кожна папка має окрему історію. Відновлення починається з останньої операції."
+  ],
+  "Preview undo": [
+    "Aperçu de la restauration",
+    "Переглянути відновлення"
+  ],
+  "scanned": [
+    "analysés",
+    "перевірено"
+  ],
+  "skipped": [
+    "ignorés",
+    "пропущено"
+  ],
+  "Search paths": [
+    "Filtrer les chemins",
+    "Пошук за шляхом"
+  ],
+  "Subfolders": [
+    "Sous-dossiers",
+    "Вкладені папки"
+  ],
+  "All files are already back": [
+    "Tous les fichiers sont déjà en place",
+    "Усі файли вже на місці"
+  ],
+  "No matching copies found": [
+    "Aucun doublon trouvé",
+    "Дублікатів не знайдено"
+  ],
+  "No changes needed": [
+    "Aucun changement nécessaire",
+    "Зміни не потрібні"
+  ],
+  "Finish undo to close the interrupted journal.": [
+    "Terminez la restauration pour clôturer le journal interrompu.",
+    "Завершіть відновлення, щоб закрити журнал перерваної операції."
+  ],
+  "Check the current folder and subfolder setting. Hidden items and links are excluded.": [
+    "Vérifiez le dossier et l’option des sous-dossiers. Les liens et éléments masqués sont exclus.",
+    "Перевірте папку й параметри вкладених папок. Посилання та приховані елементи пропускаються."
+  ],
+  "Keep": [
+    "Garder",
+    "Залишити"
+  ],
+  "Stage copy": [
+    "Mettre de côté",
+    "Відкласти"
+  ],
+  "Skip": [
+    "Ignorer",
+    "Пропустити"
+  ],
+  "Keep this one": [
+    "Garder ce fichier",
+    "Залишити цей"
+  ],
+  "Current path": [
+    "Chemin actuel",
+    "Поточний шлях"
+  ],
+  "New path": [
+    "Nouveau chemin",
+    "Новий шлях"
+  ],
+  "View SHA-256 for group ": [
+    "Voir le SHA-256 du groupe ",
+    "Переглянути SHA-256 групи "
+  ],
+  "No matching paths.": [
+    "Aucun chemin correspondant.",
+    "Відповідних шляхів не знайдено."
+  ],
+  "Previous": [
+    "Précédent",
+    "Назад"
+  ],
+  "Next": [
+    "Suivant",
+    "Далі"
+  ],
+  "Restore batch": [
+    "Restaurer le lot",
+    "Відновити файли"
+  ],
+  "Stage copies": [
+    "Mettre de côté",
+    "Відкласти копії"
+  ],
+  "Rename files": [
+    "Renommer",
+    "Перейменувати"
+  ],
+  "Move files": [
+    "Déplacer",
+    "Перемістити"
+  ],
+  "Clear all": [
+    "Tout désélectionner",
+    "Зняти вибір"
+  ],
+  "Select all": [
+    "Tout sélectionner",
+    "Вибрати все"
+  ],
+  "Selection includes hidden results.": [
+    "La sélection inclut des résultats masqués.",
+    "Вибрано також приховані результати."
+  ],
+  "In-memory sample. Your files stay untouched.": [
+    "Exemple en mémoire. Vos fichiers restent intacts.",
+    "Приклад у пам’яті. Ваші файли залишаться без змін."
+  ],
+  "Staging keeps all copies on disk.": [
+    "Les copies mises de côté restent sur le disque.",
+    "Відкладені копії залишаються на диску."
+  ],
+  "Review all selected paths before applying.": [
+    "Vérifiez les chemins sélectionnés avant de continuer.",
+    "Перед застосуванням перевірте всі вибрані шляхи."
+  ],
+  "Review changes": [
+    "Vérifier les changements",
+    "Перевірити зміни"
+  ],
+  "On this device": [
+    "Sur cet appareil",
+    "На цьому пристрої"
+  ],
+  "Reload to reset the sample.": [
+    "Rechargez la page pour réinitialiser l’exemple.",
+    "Оновіть сторінку, щоб скинути приклад."
+  ],
+  "Practice files are temporary.": [
+    "Fichiers d’exemple temporaires.",
+    "Тимчасові навчальні файли."
+  ],
+  "No uploads or sign-in": [
+    "Sans envoi ni connexion",
+    "Без передавання даних і входу"
+  ],
+  "Start with a working copy": [
+    "Utiliser une copie de travail",
+    "Працюйте з копією"
+  ],
+  "Choose a backed-up local folder. Avoid shared drives, live sync and simultaneous edits. A move requires hard links on one volume. Hidden entries, links and common application packages are skipped.": [
+    "Choisissez un dossier local sauvegardé. Évitez les volumes partagés et suspendez la synchronisation et les modifications. Les déplacements exigent des liens physiques sur un même volume. Les liens, éléments masqués et paquets d’apps courants sont ignorés.",
+    "Виберіть локальну папку з резервною копією. Уникайте спільних дисків, призупиніть синхронізацію та редагування. Для переміщення потрібні жорсткі посилання в межах одного тому. Приховані елементи, посилання й типові пакети програм пропускаються."
+  ],
+  "What gets saved": [
+    "Données enregistrées",
+    "Збережені дані"
+  ],
+  "A preview leaves your files in place. Applying a batch records relative paths and SHA-256 digests under .tidystage in the selected folder. Duplicate copies stay in .tidystage/held and still take up space. Keep this folder private.": [
+    "L’aperçu ne déplace rien. Les chemins relatifs et les empreintes SHA-256 sont inscrits dans .tidystage lors de l’opération. Les copies restent dans .tidystage/held et occupent toujours de l’espace. Gardez ce dossier privé.",
+    "Попередній перегляд не переміщує файли. Під час операції відносні шляхи та значення SHA-256 записуються в .tidystage. Копії в .tidystage/held і далі займають місце. Обмежте доступ до цієї папки."
+  ],
+  "Each folder has its own history. A dashed line marks a possible source. File 0 is the earliest recorded file. History contains no backups.": [
+    "Chaque dossier a son historique. Les pointillés signalent une source possible. Le fichier 0 est le premier observé. L’historique ne sauvegarde pas les documents.",
+    "Кожна папка має власну історію. Пунктир позначає можливе джерело. Файл 0 — перший зафіксований файл. Історія не містить резервних копій документів."
+  ],
+  "Recover a batch": [
+    "Restaurer un lot",
+    "Відновлення файлів"
+  ],
+  "Choose the same folder, then select Undo. An interrupted move can leave two links. If recovery stops, back up the entire folder including hidden items. Keep new work separate and consult your independent backup. Empty folders and history can remain after undo.": [
+    "Rouvrez le même dossier et choisissez Annuler. Une interruption peut laisser deux liens. En cas d’échec, sauvegardez tout le dossier, éléments masqués compris. Gardez les nouveaux fichiers à part et vérifiez votre sauvegarde. Les dossiers vides et l’historique peuvent subsister.",
+    "Виберіть ту саму папку й натисніть «Скасувати». Після переривання можуть залишитися два посилання. Якщо відновлення зупинилося, скопіюйте всю папку разом із прихованими елементами. Збережіть нові файли окремо й перевірте резервну копію. Порожні папки та історія можуть залишитися."
+  ],
+  "Close": [
+    "Fermer",
+    "Закрити"
+  ],
+  "Copies move to .tidystage/held. This frees no disk space.": [
+    "Les copies vont dans .tidystage/held. Aucun espace n’est libéré.",
+    "Копії перемістяться в .tidystage/held. Місце на диску не звільниться."
+  ],
+  "Restore these files to the original paths. The operation stops if a path is occupied.": [
+    "Les fichiers retrouveront leurs chemins d’origine. La restauration s’arrête si un chemin est occupé.",
+    "Файли повернуться на початкові шляхи. Якщо шлях зайнято, відновлення зупиниться."
+  ],
+  "The selected files will move to the paths on the right. The journal stays in this folder.": [
+    "Les fichiers sélectionnés seront déplacés vers les chemins à droite. Le journal restera dans ce dossier.",
+    "Вибрані файли перемістяться за шляхами праворуч. Журнал залишиться в цій папці."
+  ],
+  "This preview uses only the eight sample files in browser memory.": [
+    "Cet aperçu utilise uniquement les huit fichiers en mémoire dans le navigateur.",
+    "Перегляд використовує лише вісім тестових файлів у пам’яті браузера."
+  ],
+  "Only temporary sample files will change.": [
+    "Seuls les fichiers temporaires de l’exemple changeront.",
+    "Зміняться лише тимчасові файли прикладу."
+  ],
+  "I have a separate backup. Sync and other edits are paused.": [
+    "J’ai une sauvegarde distincte. La synchronisation et les modifications sont suspendues.",
+    "Маю окрему резервну копію. Синхронізацію та редагування призупинено."
+  ],
+  "Cancel": [
+    "Annuler",
+    "Скасувати"
+  ],
+  "This folder overlaps a saved folder. Remove the other one first.": [
+    "Un des dossiers contient l’autre. Retirez d’abord l’autre dossier de la liste.",
+    "Одна папка містить іншу. Спочатку вилучіть іншу зі списку."
+  ],
+  "Could not read local history. Check the folder and reopen TidyStage.": [
+    "Historique inaccessible. Vérifiez le dossier puis rouvrez TidyStage.",
+    "Не вдалося прочитати історію. Перевірте папку й знову відкрийте TidyStage."
+  ],
+  "Choose a smaller local working folder. Home, system, package and storage roots are protected.": [
+    "Choisissez un sous-dossier local. Le dossier personnel, le système, les paquets et les racines des volumes sont protégés.",
+    "Виберіть вкладену локальну папку. Домашня папка, системні папки, пакети й корені дисків захищені."
+  ],
+  "Choose a local backup copy outside cloud storage.": [
+    "Choisissez une copie locale hors du stockage en ligne.",
+    "Виберіть локальну копію поза хмарним сховищем."
+  ],
+  "Use a working copy outside the Git repository.": [
+    "Utilisez une copie de travail hors du dépôt Git.",
+    "Виберіть робочу копію поза репозиторієм Git."
+  ],
+  "The files or destinations have changed. Review a fresh preview.": [
+    "Les fichiers ou les destinations ont changé. Actualisez l’aperçu.",
+    "Файли чи шляхи змінилися. Оновіть перегляд."
+  ],
+  "An original path is occupied. Save the newer file separately, then preview again.": [
+    "Un chemin d’origine est occupé. Enregistrez le fichier récent à part et relancez l’aperçu.",
+    "Початковий шлях зайнято. Збережіть новіший файл окремо й оновіть перегляд."
+  ],
+  "A file has changed since the move. Save a copy and check your backup before restoring.": [
+    "Un fichier a changé depuis le déplacement. Faites-en une copie et vérifiez la sauvegarde avant la restauration.",
+    "Після переміщення файл змінився. Зробіть копію й перевірте резервні дані перед відновленням."
+  ],
+  "Check filenames and shorten the prefix or suffix. Avoid slashes, control characters and reserved names.": [
+    "Vérifiez les noms et raccourcissez le préfixe ou le suffixe. Évitez les barres obliques, les caractères de contrôle et les noms réservés.",
+    "Перевірте назви й скоротіть префікс або суфікс. Уникайте скісних рисок, керівних символів і зарезервованих назв."
+  ],
+  "Access was denied. Close open files and choose a folder you can read and write.": [
+    "Accès refusé. Fermez les fichiers ouverts et choisissez un dossier accessible en lecture et en écriture.",
+    "Доступ заборонено. Закрийте відкриті файли й виберіть папку з правами на читання та запис."
+  ],
+  "A file or folder is missing. Check your backup before continuing.": [
+    "Fichier ou dossier introuvable. Vérifiez la sauvegarde avant de poursuivre.",
+    "Немає файлу або папки. Спершу перевірте резервну копію."
+  ],
+  "A batch stopped partway through. Back up the entire folder including .tidystage. Preview Undo to see what can be restored.": [
+    "Opération interrompue. Sauvegardez le dossier avec .tidystage. Ouvrez l’aperçu de restauration pour vérifier les fichiers récupérables.",
+    "Операцію перервано. Зробіть копію всієї папки разом із .tidystage. Перегляньте, що можна відновити."
+  ],
+  "Another operation may be running. Check for another window or an interrupted batch. Keep the hidden journal.": [
+    "Vérifiez les autres fenêtres et les opérations interrompues. Conservez le journal masqué.",
+    "Перевірте інші вікна й перервані операції. Збережіть прихований журнал."
+  ],
+  "The recovery journal could not be verified. Keep it intact and check your backup.": [
+    "Impossible de vérifier le journal. Conservez-le et vérifiez votre sauvegarde.",
+    "Не вдалося перевірити журнал. Збережіть його й перевірте резервну копію."
+  ],
+  "This location must support hard links on the same volume. Choose a local working copy.": [
+    "Utilisez une copie locale sur un volume qui accepte les liens physiques.",
+    "Виберіть локальну копію на томі з підтримкою жорстких посилань."
+  ],
+  "There is not enough disk space to record this batch.": [
+    "Espace insuffisant pour enregistrer cette opération.",
+    "Недостатньо місця для запису цієї операції."
+  ],
+  "Review the plan and choose at least one change.": [
+    "Vérifiez l’aperçu et sélectionnez au moins un changement.",
+    "Перевірте план і виберіть хоча б одну зміну."
+  ],
+  "Check folder permissions and free space.": [
+    "Vérifiez les autorisations du dossier et l’espace libre.",
+    "Перевірте права на папку й вільне місце."
+  ],
+  "The local engine stopped. Reopen TidyStage and check Undo before retrying.": [
+    "Le moteur local s’est arrêté. Rouvrez TidyStage et vérifiez la restauration avant de réessayer.",
+    "Локальний процес зупинився. Відкрийте TidyStage та перевірте можливість відновлення перед повторною спробою."
+  ],
+  "The plan could not be verified. Check your files and preview again.": [
+    "Impossible de vérifier le plan. Vérifiez les fichiers et relancez l’aperçu.",
+    "Не вдалося перевірити план. Перевірте файли й оновіть перегляд."
+  ],
+  "Clear version history?": [
+    "Effacer l’historique des versions ?",
+    "Очистити історію версій?"
+  ],
+  "This stops tracking and removes this folder’s history. Your files stay in place.": [
+    "Le suivi s’arrête et l’historique de ce dossier sera effacé. Vos fichiers resteront en place.",
+    "Відстеження зупиниться, а історію цієї папки буде видалено. Файли залишаться на місці."
+  ],
+  "Copy IDs are removed from unchanged files still in this folder.": [
+    "Les identifiants de copie seront retirés des fichiers inchangés encore présents dans ce dossier.",
+    "Ідентифікатори копій буде вилучено з незмінених файлів у цій папці."
+  ],
+  "Clear history": [
+    "Effacer l’historique",
+    "Очистити історію"
+  ],
+  "First seen": [
+    "Première observation",
+    "Перша поява"
+  ],
+  "Edited": [
+    "Modifié",
+    "Змінено"
+  ],
+  "Moved or renamed": [
+    "Déplacé ou renommé",
+    "Переміщено або перейменовано"
+  ],
+  "Copy ID matched": [
+    "Identifiant de copie identique",
+    "Збіг ідентифікатора копії"
+  ],
+  "Same contents": [
+    "Contenu identique",
+    "Однаковий вміст"
+  ],
+  "Likely Save As": [
+    "Copie probable par « Enregistrer sous »",
+    "Імовірно, «Зберегти як»"
+  ],
+  "Similar contents": [
+    "Contenu similaire",
+    "Подібний вміст"
+  ],
+  "ID retained": [
+    "Identifiant conservé",
+    "Ідентифікатор збережено"
+  ],
+  "Multiple matches": [
+    "Plusieurs correspondances",
+    "Кілька збігів"
+  ],
+  "Same path": [
+    "Même chemin",
+    "Той самий шлях"
+  ],
+  "Replaced": [
+    "Remplacé",
+    "Замінено"
+  ],
+  "No matching files": [
+    "Aucun fichier correspondant",
+    "Збігів не знайдено"
+  ],
+  "No files yet": [
+    "Aucun fichier pour le moment",
+    "Файлів поки немає"
+  ],
+  "A similar file was open when this one appeared.": [
+    "Un fichier similaire était ouvert à l’apparition de celui-ci.",
+    "Коли з’явився цей файл, було відкрито схожий."
+  ],
+  "The Office editing session changed files. Some contents match.": [
+    "Le fichier actif dans Office a changé. Une partie du contenu correspond.",
+    "В Office змінився активний файл. Частина вмісту збігається."
+  ],
+  "Matching contents alone cannot identify the source.": [
+    "Un contenu identique ne suffit pas à établir l’origine.",
+    "Однаковий вміст не визначає джерела."
+  ],
+  "The files share paragraphs or cells. A common template can also produce a match.": [
+    "Certains paragraphes ou cellules correspondent. Un modèle commun peut aussi l’expliquer.",
+    "Є спільні абзаци або клітинки. Причиною може бути спільний шаблон."
+  ],
+  "The path stayed the same. The file ID changed.": [
+    "Le chemin est resté le même, mais l’identifiant a changé.",
+    "Шлях залишився той самий, а ідентифікатор змінився."
+  ],
+  "An older copy ID was found. An intermediate edit may be missing.": [
+    "Un ancien identifiant a été retrouvé. Une modification intermédiaire a pu échapper au suivi.",
+    "Знайдено попередній ідентифікатор. Проміжну зміну могло бути пропущено."
+  ],
+  "The copy inherited this file’s ID and contents.": [
+    "La copie a conservé l’identifiant et le contenu de ce fichier.",
+    "Копія успадкувала ідентифікатор і вміст цього файлу."
+  ],
+  "Several files match. The source is unknown.": [
+    "Plusieurs fichiers correspondent. L’origine reste inconnue.",
+    "Збігаються кілька файлів. Джерело невідоме."
+  ],
+  "Tracking starts here.": [
+    "Le suivi commence ici.",
+    "Початок відстеження."
+  ],
+  "A different file appeared at this path.": [
+    "Un autre fichier est apparu à cet emplacement.",
+    "За цим шляхом з’явився інший файл."
+  ],
+  "Unknown": [
+    "Inconnu",
+    "Невідомо"
+  ],
+  "Possible source": [
+    "Source possible",
+    "Можливе джерело"
+  ],
+  "Direct source": [
+    "Source directe",
+    "Безпосереднє джерело"
+  ],
+  "Possible first file · 0": [
+    "Premier fichier possible · 0",
+    "Можливий початок · 0"
+  ],
+  "First recorded · 0": [
+    "Premier fichier suivi · 0",
+    "Перший запис · 0"
+  ],
+  "Earlier entries omitted": [
+    "Entrées antérieures masquées",
+    "Попередні записи пропущено"
+  ],
+  "Show in Finder": [
+    "Afficher dans le Finder",
+    "Показати у Finder"
+  ],
+  "How it matched": [
+    "Critères de comparaison",
+    "Як визначено збіг"
+  ],
+  "Reading files…": [
+    "Lecture des fichiers…",
+    "Читання файлів…"
+  ],
+  "Tracking paused": [
+    "Suivi en pause",
+    "Відстеження призупинено"
+  ],
+  "Track this folder": [
+    "Suivre ce dossier",
+    "Відстежувати цю папку"
+  ],
+  "Includes subfolders. Tracking resumes when you reopen TidyStage.": [
+    "Sous-dossiers inclus. Le suivi reprend à l’ouverture de TidyStage.",
+    "Включає вкладені папки. Відстеження поновиться із запуском TidyStage."
+  ],
+  "Add Finder copy IDs": [
+    "Ajouter les identifiants de copie du Finder",
+    "Додати ідентифікатори копій Finder"
+  ],
+  "Adds hidden metadata to each file. Copies can carry it outside this folder.": [
+    "Des métadonnées masquées sont ajoutées à chaque fichier. Les copies peuvent les conserver ailleurs.",
+    "До кожного файлу додаються приховані метадані. Копії можуть зберегти їх за межами цієї папки."
+  ],
+  "Start tracking": [
+    "Démarrer le suivi",
+    "Почати відстеження"
+  ],
+  "Sample": [
+    "Exemple",
+    "Приклад"
+  ],
+  "Tracking": [
+    "Suivi actif",
+    "Відстежується"
+  ],
+  "Pause": [
+    "Suspendre",
+    "Призупинити"
+  ],
+  "Tracking stopped. Check folder access and local history.": [
+    "Suivi arrêté. Vérifiez l’accès au dossier et son historique local.",
+    "Відстеження зупинено. Перевірте доступ до папки й локальну історію."
+  ],
+  "Some copy IDs could not be removed.": [
+    "Certains identifiants de copie restent présents.",
+    "Не вдалося вилучити деякі ідентифікатори копій."
+  ],
+  "Finish the interrupted batch first.": [
+    "Terminez d’abord l’opération interrompue.",
+    "Спершу завершіть перервану операцію."
+  ],
+  "Find a file": [
+    "Rechercher un fichier",
+    "Знайти файл"
+  ],
+  "Local history": [
+    "Historique local",
+    "Локальна історія"
+  ],
+  "Folders": [
+    "Dossiers",
+    "Папки"
+  ],
+  "Unavailable": [
+    "Indisponible",
+    "Недоступно"
+  ],
+  "Paused": [
+    "En pause",
+    "Призупинено"
+  ],
+  "Remove": [
+    "Retirer",
+    "Вилучити"
+  ],
+  "Tracked folders": [
+    "Dossiers suivis",
+    "Відстежувані папки"
+  ],
+  "Add folder": [
+    "Ajouter un dossier",
+    "Додати папку"
+  ],
+  "Choose a folder, then select Start tracking.": [
+    "Choisissez un dossier, puis Démarrer le suivi.",
+    "Виберіть папку й натисніть «Почати відстеження»."
+  ],
+  "Remove from list?": [
+    "Retirer de la liste ?",
+    "Вилучити зі списку?"
+  ],
+  "Tracking stops. Your files and history stay in place.": [
+    "Le suivi s’arrête. Les fichiers et l’historique restent intacts.",
+    "Відстеження зупиниться. Файли й історія збережуться."
+  ],
+  "Move TidyStage to Applications and reopen it to enable this option.": [
+    "Placez TidyStage dans Applications, puis rouvrez l’app pour activer cette option.",
+    "Перемістіть TidyStage у «Програми» й відкрийте знову, щоб увімкнути цю опцію."
+  ],
+  "Add TidyStage to Login Items in System Preferences.": [
+    "Ajoutez TidyStage aux éléments d’ouverture dans Préférences Système.",
+    "Додайте TidyStage до об’єктів входу в системних параметрах."
+  ],
+  "Allow TidyStage in System Settings.": [
+    "Autorisez TidyStage dans Réglages Système.",
+    "Дозвольте запуск TidyStage в системних параметрах."
+  ],
+  "Open at Login": [
+    "Ouvrir à la connexion",
+    "Запускати після входу"
+  ],
+  "Close the window to keep tracking. Quit from the menu bar to stop.": [
+    "Le suivi continue après la fermeture de la fenêtre. Quittez l’app depuis la barre des menus pour l’arrêter.",
+    "Після закриття вікна відстеження триває. Щоб зупинити його, завершіть програму в смузі меню."
+  ],
+  "Settings": [
+    "Réglages",
+    "Параметри"
+  ]
+}

@@ -441,3 +441,96 @@ nav .running:not(.current)::after {
   background: white;
   box-shadow: 0 1px 3px #0003;
 }
+
+.flag {
+  width: 25px;
+  height: auto;
+  max-height: 18px;
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #8795a433;
+}
+.utilities .language span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.utilities .language .flag {
+  width: 22px;
+}
+dialog:has(.langpanel) {
+  width: min(360px, 88vw);
+}
+.langpanel h2 {
+  margin-bottom: 14px;
+}
+.langoption {
+  display: flex;
+  gap: 12px;
+  padding: 14px 12px;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 520;
+  margin-block: 4px;
+}
+.langoption i {
+  width: 18px;
+  font-style: normal;
+}
+.langoption[aria-pressed="true"] {
+  background: #1b956217;
+  color: var(--t);
+}
+.langoption .flag {
+  width: 27px;
+}
+@media (max-width: 1100px) {
+  :is(:lang(uk), :lang(fr)) nav button {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  :is(:lang(uk), :lang(fr)) nav button .ico {
+    display: none;
+  }
+}
+@media (max-width: 975px) {
+  :is(:lang(uk), :lang(fr)) nav button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+}
+
+/* Reserve the width of the region flag even in compact layouts. */
+#bar .utilities {
+  flex-shrink: 0;
+}
+#bar .language .flag {
+  display: inline-block;
+  flex: 0 0 22px;
+  width: 22px;
+}
+#bar .language {
+  min-width: max-content;
+}
+@media (max-width: 910px) {
+  #bar nav button .ico {
+    display: none;
+  }
+  #bar nav button {
+    padding-inline: 7px;
+  }
+}
+button.loginSwitch {
+  min-height: 24px;
+}
+button.loginSwitch:not([disabled]):hover {
+  background: #44516b;
+}
+button.loginSwitch[aria-checked="true"]:hover {
+  background: #125d3e;
+}

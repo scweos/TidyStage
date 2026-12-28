@@ -58,10 +58,16 @@ const esc = escapeHTML,
   doc = document.documentElement,
   panel = el("panel");
 const trial = window.TidyTrial;
-let tw = doc.lang === "zh-TW",
+let locale = doc.lang === "zh-TW" ? "zh-TW" : "en-US",
+  tw = doc.lang === "zh-TW",
   dark = false,
   landing = false;
-const L = (en, tc) => (tw ? tc : en);
+function L(en, tc, fr, uk) {
+  if (tw) return tc;
+  if (locale === "fr-FR") return fr ?? catalog[en]?.[0] ?? en;
+  if (locale === "uk-UA") return uk ?? catalog[en]?.[1] ?? en;
+  return en;
+}
 const title = (k) =>
   ({
     versions: L("File versions", "檔案版本"),
@@ -124,7 +130,7 @@ if (!trial && window.chrome?.webview)
   );
 const button = (id, label, name = "", cls = "", extra = "") =>
   `<button type="button" data-go="${id}" class="${cls}" ${extra}>${name ? icon(name) : ""}${label ? " <span>" + label + "</span>" : ""}</button>`;
-const fmt = (n) => new Intl.NumberFormat(tw ? "zh-TW" : "en").format(n);
+const fmt = (n) => new Intl.NumberFormat(locale).format(n);
 function bytes(n) {
   let i = 0;
   while (n >= 1024 && i < 4) {
@@ -132,7 +138,12 @@ function bytes(n) {
     i++;
   }
   return (
-    (i ? n.toFixed(n >= 100 ? 0 : 1) : n) +
+    (i
+      ? n.toLocaleString(locale, {
+          maximumFractionDigits: n >= 100 ? 0 : 1,
+          minimumFractionDigits: n >= 100 ? 0 : 1,
+        })
+      : fmt(n)) +
     " " +
     ["B", "KiB", "MiB", "GiB", "TiB"][i]
   );
@@ -253,6 +264,13 @@ function issue(k) {
 }
 window.receive = (m) => {
   if (typeof m === "string") m = JSON.parse(m);
+  if (m.kind === "language") {
+    if (m.error) {
+      problem = "permission";
+      render();
+    }
+    return;
+  }
   if (!trial && m.watches) {
     watched = m.watches;
     if (m.kind === "watchList") {
@@ -288,6 +306,7 @@ window.receive = (m) => {
     version = m.version;
     if (trial) return request("sample");
     platform = m.system;
+    useLocale(m.locale);
     if (m.resume && auto) {
       mode = "versions";
       return request("resumeVersions");
@@ -388,8 +407,8 @@ function nav() {
     <div class="utilities">${hasPlan ? tool("sample", state.sample ? "reset" : "play", sampleAction) : ""}
     ${tool("help", "help", L("Help & recovery", "說明與復原"))}
     ${tool("theme", dark ? "sun" : "moon", L("Toggle appearance", "切換顯示模式"))}
-    ${button("lang", tw ? "English" : "繁體中文", "globe", "language")}</div>`;
-  doc.lang = tw ? "zh-TW" : "en";
+    ${trial ? button("lang", tw ? "English" : "繁體中文", "globe", "language") : languageButton()}</div>`;
+  doc.lang = trial ? (tw ? "zh-TW" : "en") : locale;
   doc.toggleAttribute("data-dark", dark);
   doc.toggleAttribute("data-home", !hasPlan && !busy);
   if (busy)
@@ -472,13 +491,15 @@ function card() {
       ? L(
           `${fmt(plan.files)} scanned · ${fmt(plan.groups)} ${plan.groups === 1 ? "matching group" : "matching groups"}`,
           `掃描 ${fmt(plan.files)} 份檔案，找到 ${fmt(plan.groups)} 組重複檔案`,
+          `${amount(plan.files, "file")} · ${amount(plan.groups, "group")}`,
+          `Перевірено ${amount(plan.files, "file")} · ${amount(plan.groups, "group")}`,
         )
       : explain(mode);
   return `<div class="folder">
     <div class="panorama">${el("scene").innerHTML.replace("890 410", "890 380").replace("<svg ", "<svg preserveAspectRatio='xMidYMid slice' ")}</div>
     <div class="folderinfo"><div class="crumbs">${button("back", L("Home", "首頁"), "left", "back")}${icon("right")}<span class="truncate" title="${state.sample ? sampleLabel() : esc(state.folder)}">${state.sample ? (trial ? L("Browser sample", "瀏覽器試用") : L("Sample folder", "範例資料夾")) : esc(state.folder)}</span></div>
     <div class="name"><h1 class="truncate" title="${name}">${name}</h1>${trial ? button("inventory", L("View files", "查看檔案"), "folder", "switch") : button("choose", L("Change folder", "更換資料夾"), "folder", "switch")}</div>
-    <p>${desc}${mode === "dedup" && plan?.skipped ? L(" · " + fmt(plan.skipped) + " skipped", "，略過 " + fmt(plan.skipped) + " 項") : ""}</p></div></div>`;
+    <p>${desc}${mode === "dedup" && plan?.skipped ? L(" · " + fmt(plan.skipped) + " skipped", "，略過 " + fmt(plan.skipped) + " 項", " · Ignorés " + fmt(plan.skipped), " · Пропущено " + fmt(plan.skipped)) : ""}</p></div></div>`;
 }
 function showDigest(index) {
   const move = plan.moves[index];
@@ -495,7 +516,7 @@ function notice() {
     return `<div role="alert" class="message">${icon("warn")}<div class="grow"><h3>${L("Check before continuing", "請先確認")}</h3><p>${issue(problem)}</p></div>${state?.batches && mode !== "undo" ? button("undo", L("Review undo", "預覽復原內容"), "undo", "border") : ""}</div>`;
   if (!done) return "";
   const restore = done.action === "undo";
-  return `<div class="message ok" role="status">${icon("complete")}<div class="grow"><h3>${restore ? L("Batch restored", "已復原整批操作") : L("Batch complete", "本批操作已完成")}</h3><p>${done.verified ? L("All 8 original paths and file contents verified.", "已核對全部 8 份原始檔案的路徑與內容。") : L(`Files moved: ${done.count}.`, `已移動 ${done.count} 份檔案。`)} ${done.action === "dedup" ? (trial ? L("Your files were not accessed.", "這次操作未讀取你的檔案。") : L("The copies are still on disk.", "副本仍保留在磁碟中。")) : ""}</p></div>${state.batches ? button("undo", L("Review undo", "預覽復原內容"), "undo", "border") : button("dedup", L("Find duplicates", "找出重複檔案"), "dedup", "border")}</div>`;
+  return `<div class="message ok" role="status">${icon("complete")}<div class="grow"><h3>${restore ? L("Batch restored", "已復原整批操作") : L("Batch complete", "本批操作已完成")}</h3><p>${done.verified ? L("All 8 original paths and file contents verified.", "已核對全部 8 份原始檔案的路徑與內容。") : L(`Files moved: ${done.count}.`, `已移動 ${done.count} 份檔案。`, `Fichiers déplacés · ${fmt(done.count)}`, `Переміщено файлів · ${fmt(done.count)}`)} ${done.action === "dedup" ? (trial ? L("Your files were not accessed.", "這次操作未讀取你的檔案。") : L("The copies are still on disk.", "副本仍保留在磁碟中。")) : ""}</p></div>${state.batches ? button("undo", L("Review undo", "預覽復原內容"), "undo", "border") : button("dedup", L("Find duplicates", "找出重複檔案"), "dedup", "border")}</div>`;
 }
 function meter(m = {}) {
   if (!el("meter")) return;
@@ -552,9 +573,9 @@ function results() {
   let counts =
     stat(plan.files, L("scanned", "已掃描")) +
     (mode === "dedup"
-      ? stat(plan.groups, L(plan.groups === 1 ? "group" : "groups", "重複群組"))
+      ? stat(plan.groups, tw ? "重複群組" : quantity(plan.groups, "group"))
       : "") +
-    stat(plan.changes, L(plan.changes === 1 ? "change" : "changes", "待變更")) +
+    stat(plan.changes, tw ? "待變更" : quantity(plan.changes, "change")) +
     (plan.skipped ? stat(plan.skipped, L("skipped", "已略過")) : "");
   const isDuplicate = mode === "dedup";
   const tools = isDuplicate
@@ -642,7 +663,7 @@ function rows() {
         `data-id="${m.i}" title="${m.sha256}" aria-label="${L("View SHA-256 for group ", "查看 SHA-256 摘要，群組 ") + groupID}"`,
       );
       return `<section class="match">
-      <div class="headrow"><b>${L("Group " + groupID, "第 " + groupID + " 組")}</b><span>${L(g.length + 1 + " files · " + bytes(m.bytes) + " each", g.length + 1 + " 份檔案 · 每份 " + bytes(m.bytes))}</span><div class="grow"></div>${detail}</div>
+      <div class="headrow"><b>${L("Group " + groupID, "第 " + groupID + " 組", "Groupe " + groupID, "Група " + groupID)}</b><span>${L(g.length + 1 + " files · " + bytes(m.bytes) + " each", g.length + 1 + " 份檔案 · 每份 " + bytes(m.bytes), amount(g.length + 1, "file") + " · " + bytes(m.bytes) + " par fichier", amount(g.length + 1, "file") + " · по " + bytes(m.bytes))}</span><div class="grow"></div>${detail}</div>
       <div class="duo">${entry(m.keep, m.bytes, true)}<div class="linkmark" aria-hidden="true">${icon("equal")}</div>
         <div class="copies">${g.map((x) => entry(x.from, x.bytes, false, x.i)).join("")}</div></div></section>`;
     })
@@ -688,7 +709,7 @@ function footer() {
       (s, m, i) => s + (chosen.has(i) ? m.bytes : 0),
       0,
     );
-    f.innerHTML = `<div class="round">${icon(mode === "undo" ? "undo" : "box")}</div><div class="grow"><b>${mode === "dedup" ? L(fmt(chosen.size) + (chosen.size === 1 ? " copy selected" : " copies selected"), "已選取 " + fmt(chosen.size) + " 份副本") : L(fmt(chosen.size) + " selected", "已選取 " + fmt(chosen.size) + " 項")} <span>·</span> ${bytes(size)}</b>
+    f.innerHTML = `<div class="round">${icon(mode === "undo" ? "undo" : "box")}</div><div class="grow"><b>${mode === "dedup" ? L(fmt(chosen.size) + (chosen.size === 1 ? " copy selected" : " copies selected"), "已選取 " + fmt(chosen.size) + " 份副本", amount(chosen.size, "copy"), "Вибрано копій · " + fmt(chosen.size)) : L(fmt(chosen.size) + " selected", "已選取 " + fmt(chosen.size) + " 項", "Sélection · " + fmt(chosen.size), "Вибрано · " + fmt(chosen.size))} <span>·</span> ${bytes(size)}</b>
  <div class="sub">${query ? L("Selection includes hidden results.", "已選取的項目包含搜尋結果以外的檔案。") : mode === "dedup" ? (trial ? L("In-memory sample. Your files stay untouched.", "只在記憶體中試做，不會變更你的檔案。") : L("Staging keeps all copies on disk.", "暫存後所有副本仍保留在磁碟中。")) : L("Review all selected paths before applying.", "執行前請逐一檢查所選路徑。")}</div></div>
  ${button("review", mode === "undo" ? L("Review undo", "確認復原內容") : L("Review changes", "確認變更內容"), "arrow", "primary", !chosen.size && !plan.journal ? "disabled" : "")}`;
   } else
@@ -699,7 +720,7 @@ function help() {
   panel.innerHTML = `<h2 id="title">TidyStage　${esc(version)}</h2>
  <h3>${L("Start with a working copy", "先準備工作副本")}</h3><p>${L("Choose a backed-up local folder. Avoid shared drives, live sync and simultaneous edits. A move requires hard links on one volume. Hidden entries, links and common application packages are skipped.", "請使用已備份的本機資料夾。避免使用共用磁碟、即時同步資料夾或同時編輯檔案。移動檔案時須支援同一磁碟區內的硬連結。程式會略過隱藏項目、連結及常見的應用程式套件。")}</p>
  <h3>${L("What gets saved", "儲存哪些資料")}</h3><p>${L("A preview leaves your files in place. Applying a batch records relative paths and SHA-256 digests under .tidystage in the selected folder. Duplicate copies stay in .tidystage/held and still take up space. Keep this folder private.", "預覽時不移動檔案。實際執行後，相對路徑與 SHA-256 摘要會記錄在所選資料夾的 .tidystage 內。重複副本存放在 .tidystage/held，仍會佔用空間。請勿分享這個資料夾。")}</p>
- <h3>${L("Versions", "版本")}</h3><p>${L("One local folder at a time. Keep TidyStage open. A dashed line means a possible source. File 0 is the earliest entry we found. History contains no document backups.", "一次追蹤一個本機資料夾，請保持 TidyStage 開啟。虛線表示可能的來源。0 號是最早記錄的檔案。版本紀錄不含檔案備份。")}</p>
+ <h3>${L("Versions", "版本")}</h3><p>${L("Each folder has its own history. A dashed line marks a possible source. File 0 is the earliest recorded file. History contains no backups.", "各資料夾分別記錄。虛線表示可能的來源。0 號檔案是最早記錄到的檔案。版本紀錄不含檔案備份。")}</p>
  <h3>${L("Recover a batch", "復原與中斷處理")}</h3><p>${L("Choose the same folder, then select Undo. An interrupted move can leave two links. If recovery stops, back up the entire folder including hidden items. Keep new work separate and consult your independent backup. Empty folders and history can remain after undo.", "選取同一個資料夾，再按「復原」。操作中斷可能讓同一檔案留下兩個硬連結。若無法復原，請先完整備份資料夾（含隱藏項目），另外保存新檔，再核對原先的備份。復原後可能會留下空資料夾與操作紀錄。")}</p>
  <div class="row end">${button("close", L("Close", "關閉"), "", "primary")}</div>`;
   panel.showModal();
@@ -789,8 +810,15 @@ document.addEventListener("click", (e) => {
     return render();
   }
   if (g === "digest") return showDigest(Number(b.dataset.id));
+  if (g === "locale" && !trial) {
+    panel.close();
+    useLocale(b.dataset.locale);
+    submit(JSON.stringify({ op: "language", locale }));
+    return render();
+  }
   if (g === "lang") {
-    tw = !tw;
+    if (!trial) return languagePanel();
+    useLocale(tw ? "en-US" : "zh-TW");
     return render();
   }
   if (g === "choose") return trial ? trial.inventory() : submit("choose");
@@ -883,8 +911,25 @@ window.selfRun = async () => {
     tap("review");
     tap("apply");
     await until(() => done?.verified === true);
-    tap("lang");
-    if (doc.lang !== "zh-TW") throw Error();
+    for (const target of ["fr-FR", "uk-UA", "en-US", "zh-TW"]) {
+      tap("lang");
+      if (panel.querySelectorAll(".flag").length !== 4) throw Error("flags");
+      panel.querySelector('[data-locale="' + target + '"]').click();
+      if (
+        doc.lang !== target ||
+        !document
+          .querySelector("[data-go=versions]")
+          .textContent.includes(
+            {
+              "en-US": "Versions",
+              "zh-TW": "版本",
+              "fr-FR": "Versions",
+              "uk-UA": "Версії",
+            }[target],
+          )
+      )
+        throw Error("language");
+    }
     tap("versions");
     await until(() => vdata?.items?.length === 3 && vdata?.trail?.length > 0);
     const revision = vdata.items.find(

@@ -82,7 +82,13 @@ def render_ui():
         ("LOGO", (DESK / "icon.svg").read_text(encoding="utf-8")),
         (
             "JS",
-            (ui / "app.js")
+            "const catalog = "
+            + (ui / "catalog.json").read_text(encoding="utf8")
+            + ";"
+            + "\n"
+            + (ui / "language.js").read_text(encoding="utf8")
+            + "\n"
+            + (ui / "app.js")
             .read_text(encoding="utf-8")
             .replace(
                 'request("hello");',

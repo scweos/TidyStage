@@ -165,7 +165,7 @@ const vkind = (k) =>
 const uncertain = (k) =>
   ["open", "same", "office", "content", "lost", "replace"].includes(k);
 const vtime = (t) =>
-  new Intl.DateTimeFormat(tw ? "zh-TW" : "en-GB", {
+  new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -235,7 +235,7 @@ function vtrace(v) {
       ) => `${i === 1 && v.length > a.length ? '<div class="vmissing">⋮　' + L("Earlier entries omitted", "已省略部分紀錄") + "</div>" : ""}
    <div class="vstep ${uncertain(e.kind) || e.kind === "ambiguous" ? "likely" : ""} ${e.id === target.id ? "here" : ""}">
     <i>${i === 0 && !unclear ? "0" : ""}</i><div class="grow"><b>${file(e.path)}</b>
-    <div class="vlabels"><span>${vkind(e.kind)}</span><time title="${new Date(e.at).toLocaleString(tw ? "zh-TW" : "en-GB")}">${vtime(e.at)}</time></div>
+    <div class="vlabels"><span>${vkind(e.kind)}</span><time title="${new Date(e.at).toLocaleString(locale)}">${vtime(e.at)}</time></div>
     ${e.others?.length ? '<div class="vothers">' + e.others.map(file).join("<br>") + "</div>" : ""}
     </div>${platform === "darwin" && e.available && !state.exercise ? button("vlocate", "", "folder", "vfind", `data-key="${esc(e.id)}" title="${L("Show in Finder", "在 Finder 中顯示")}" aria-label="${L("Show in Finder", "在 Finder 中顯示")} · ${esc(basename(e.path))}"`) : ""}</div>`,
     )
@@ -294,20 +294,25 @@ function versionsPage() {
 function versionFooter() {
   const v = vdata;
   if (!v || v.loading) return "";
-  const counts = [
-    L(
-      fmt(v.total) + (v.total === 1 ? " file" : " files"),
-      fmt(v.total) + " 份檔案",
-    ),
-    L(
-      fmt(v.count) + (v.count === 1 ? " entry" : " entries"),
-      fmt(v.count) + " 筆紀錄",
-    ),
-  ];
+  const counts = [amount(v.total, "file"), amount(v.count, "entry")];
   if (v.skipped)
-    counts.push(L(v.skipped + " skipped", "略過 " + v.skipped + " 項"));
+    counts.push(
+      L(
+        v.skipped + " skipped",
+        "略過 " + v.skipped + " 項",
+        "Ignorés " + fmt(v.skipped),
+        "Пропущено " + fmt(v.skipped),
+      ),
+    );
   if (v.unmarked)
-    counts.push(L(v.unmarked + " without IDs", v.unmarked + " 份未加識別碼"));
+    counts.push(
+      L(
+        v.unmarked + " without IDs",
+        v.unmarked + " 份未加識別碼",
+        "Sans identifiant " + fmt(v.unmarked),
+        "Без ідентифікатора " + fmt(v.unmarked),
+      ),
+    );
   return `<span class="shield">${icon("shield")}${state.exercise ? L("Sample", "範例") : L("Local history", "本機紀錄")}</span><span>${counts.join(" · ")}</span><span class="grow"></span>${v.exists && !state.exercise ? button("vforget", L("Clear history", "清除紀錄"), "", "muted") : ""}`;
 }
 document.addEventListener("input", (e) => {
