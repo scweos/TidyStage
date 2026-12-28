@@ -128,6 +128,8 @@ def main():
     sample_app = trial()
     (DOCS / "try.html").write_text(sample_app, encoding="utf-8")
     data["trial"] = b64(sample_app.encode("utf-8"))
+    origin = (ROOT / "experiments/origin/index.html").read_bytes()
+    data["history"] = b64(origin)
     parts = {
         "CSS": (WEB / "style.css").read_text(encoding="utf-8").replace(
             "@@FONT@@", b64((WEB / "inter.woff2").read_bytes())),

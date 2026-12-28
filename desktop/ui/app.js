@@ -516,7 +516,7 @@ function notice() {
     return `<div role="alert" class="message">${icon("warn")}<div class="grow"><h3>${L("Check before continuing", "請先確認")}</h3><p>${issue(problem)}</p></div>${state?.batches && mode !== "undo" ? button("undo", L("Review undo", "預覽復原內容"), "undo", "border") : ""}</div>`;
   if (!done) return "";
   const restore = done.action === "undo";
-  return `<div class="message ok" role="status">${icon("complete")}<div class="grow"><h3>${restore ? L("Batch restored", "已復原整批操作") : L("Batch complete", "本批操作已完成")}</h3><p>${done.verified ? L("All 8 original paths and file contents verified.", "已核對全部 8 份原始檔案的路徑與內容。") : L(`Files moved: ${done.count}.`, `已移動 ${done.count} 份檔案。`, `Fichiers déplacés · ${fmt(done.count)}`, `Переміщено файлів · ${fmt(done.count)}`)} ${done.action === "dedup" ? (trial ? L("Your files were not accessed.", "這次操作未讀取你的檔案。") : L("The copies are still on disk.", "副本仍保留在磁碟中。")) : ""}</p></div>${state.batches ? button("undo", L("Review undo", "預覽復原內容"), "undo", "border") : button("dedup", L("Find duplicates", "找出重複檔案"), "dedup", "border")}</div>`;
+  return `<div class="message ok" role="status">${icon("complete")}<div class="grow"><h3>${restore ? L("Batch restored", "已復原整批操作") : L("Batch complete", "本批操作已完成")}</h3><p>${done.verified ? L("All 8 original paths and file contents verified.", "已核對全部 8 份原始檔案的路徑與內容。") : L(`Files moved: ${done.count}.`, `已移動 ${done.count} 份檔案。`, `Fichiers déplacés · ${fmt(done.count)}`, `Переміщено файлів · ${fmt(done.count)}`)} ${done.action === "dedup" ? (trial ? L("Your files were not accessed.", "這次操作未讀取你的檔案。") : L("The copies are still on disk.", "副本仍保留在磁碟中。")) : ""}</p></div>${trial && done.verified ? trial.proofButton() : state.batches ? button("undo", L("Review undo", "預覽復原內容"), "undo", "border") : button("dedup", L("Find duplicates", "找出重複檔案"), "dedup", "border")}</div>`;
 }
 function meter(m = {}) {
   if (!el("meter")) return;
@@ -794,6 +794,7 @@ document.addEventListener("click", (e) => {
   if (!trial && g.startsWith("watch")) return watchAction(g, b);
   if (!trial && /^v(locate|select|next|prev|start|pause|forget|clear)$/.test(g))
     return vaction(g, b);
+  if (g === "proof" && trial) return trial.proof();
   if (g === "inventory" && trial) return trial.inventory();
   if (g === "back") {
     landing = true;

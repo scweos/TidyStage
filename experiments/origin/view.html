@@ -57,7 +57,7 @@ details p{font-size:13px;margin:12px 0}.hashes{padding:10px 0}
 </style></head>
 <body><header><nav class="wrap"><div class="brand">@@ICON@@TidyStage</div><span class="subtitle" id="sub"></span><div class="grow"></div><span class="tag" id="lab"></span><button class="lang" id="lang">繁體中文</button></nav></header>
 <main>
-<div class="hero"><div><h1 id="question"></h1><p id="lead"></p></div><div class="tabs" id="cases"></div></div>
+<div class="hero"><div><h1 id="question"></h1><p id="lead"></p></div><div class="tabs" id="cases" role="group" aria-label="Evidence / 查驗依據"></div></div>
 <div id="strip"></div><div id="panel" class="panel"></div><details class="snapshot" id="editor" hidden><summary id="editTitle"></summary><div id="editBody"></div></details><div id="record"></div><footer><span id="foot"></span><button id="save"></button></footer>
 </main>
 <script type="application/json" id="proof">@@DATA@@</script>
@@ -66,7 +66,7 @@ details p{font-size:13px;margin:12px 0}.hashes{padding:10px 0}
 const $=s=>document.getElementById(s),data=JSON.parse($("proof").textContent);
 const en=new TextEncoder(),unpack=v=>Uint8Array.from(atob(v),x=>x.charCodeAt(0));
 const bytes=data.files.map(f=>unpack(f.body));
-let choice="A",num=2,tw=false,checks={A:null,B:null},hashes=[];
+let choice="none",num=2,tw=document.documentElement.lang==="zh-TW",checks={A:null,B:null},hashes=[];
 const L=(a,b)=>tw?b:a, tag=i=>"#"+String(i).padStart(2,"0");
 const canonical=o=>JSON.stringify(o,Object.keys(o).sort());
 const sha=async input=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",input)),b=>b.toString(16).padStart(2,"0")).join("");
@@ -127,7 +127,7 @@ function render(){
  const diff=hashes.length===4?hashes[num]===hashes[other]:null;
  $("panel").innerHTML=`<div class="end"><h2><span>${tag(num)}</span>　${savedName(num)}</h2><button id="doc">↓　${L('Save Word file','下載 Word 檔')}</button></div>
  <div class="grid"><div><span class="tag ${valid?'green':'amber'}">${caption}</span>
- <div class="route" id="route">${valid?route.map(i=>'<b>'+tag(i)+'</b>').join(" → "):'<strong>'+L("No verified parent","沒有可核對的直接來源")+'</strong>'}</div>
+ <div class="route" id="route" aria-live="polite">${valid?route.map(i=>'<b>'+tag(i)+'</b>').join(" → "):'<strong>'+L("No verified parent","沒有可核對的直接來源")+'</strong>'}</div>
  <p id="explain">${note}</p>
  <div class="hint">${L("Try #02. Switch between History A and History B. Its parent changes, but the document and its digest stay the same.","選擇 #02，再切換紀錄 A 與 B。直接來源改變了，文件及 SHA-256 摘要卻完全相同。")}</div></div>
  <div><div class="end"><h3>${L("Document comparison","文件比對")}</h3><small>${diff===null?L("Pending","待核對"):diff?L("Matching bytes","內容相同"):L("Different bytes","內容有差異")}</small></div>
@@ -139,7 +139,7 @@ function render(){
  $("record").innerHTML=`<details class="snapshot"><summary>${L("Evidence","查驗依據")}　·　${!hist?"SHA-256":valid?L("Matches the saved test receipt","與測試交易紀錄相符"):L("Not verified","尚未通過驗證")}</summary>
  <p>${L("File digest","檔案摘要")}</p><code>${hashes[num]||"—"}</code>
  ${hist?`<p>${L("The browser recalculates all four file digests and the linked records. It compares the last digest to the saved transaction input from an isolated Ethereum test chain. No public network, independent timestamp or trusted signer is involved. A person who replaces this whole package can replace the evidence too.","瀏覽器會重新計算四份文件和各筆紀錄的摘要，再與本機 Ethereum 測試鏈的交易輸入比對。沒有使用公鏈、獨立時間戳記或受信任的簽署人。若整包資料被替換，隨附的證據也可能一起被換掉。")}</p><div class="hashes">${L("Event ID","紀錄識別碼")}<code>${hist[num].event.id}</code>${L("Direct source ID","直接來源識別碼")}<code>${hist[num].event.parent||"—"}</code>${L("First registered ID","最早登記的識別碼")}<code>${hist[num].event.root}</code>${L("Transaction input","交易輸入")}<code>${rc.calldata}</code>${L("Test transaction","測試交易")}<code>${rc.tx}</code></div>`:""}</details>`;
- $("foot").textContent=L("Synthetic files only. The sample numbers do not represent creation dates.","僅使用模擬檔案。範例編號不代表建立時間。");
+ $("foot").textContent=L("This example records every edit. The desktop app can miss edits and marks uncertain links.","此範例完整記錄每次編輯。桌面版可能漏掉操作，無法確定的來源會另行標示。");
  if(focus)document.querySelector(focus)?.focus({preventScroll:true});
  $("save").textContent=L("Save both histories","下載兩組實驗紀錄");
 }

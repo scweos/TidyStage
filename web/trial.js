@@ -181,6 +181,74 @@ window.TidyTrial = (() => {
   }
   return {
     inspect,
+    proofButton() {
+      return button(
+        "proof",
+        L("Check all 8 files", "核對 8 份檔案"),
+        "fingerprint",
+        "border",
+      );
+    },
+    async proof() {
+      const checks = await Promise.all(
+        [...initial].map(async ([path, before]) => {
+          const present = active.has(path);
+          const match = present && active.get(path) === before;
+          const sha256 =
+            window.crypto?.subtle && present ? await hash(path) : null;
+          const expected = data.reference[before];
+          return {
+            path,
+            match,
+            sha256,
+            expected,
+            ok: match && (!sha256 || expected === sha256),
+          };
+        }),
+      );
+      const total = checks.filter((c) => c.ok).length;
+      const local = checks.every((c) => c.sha256);
+      const text = local
+        ? L(
+            "Each restored path and file contents match the original sample. Your browser recomputed the SHA-256 digests below.",
+            "逐一比對復原前後的路徑與內容，並由瀏覽器重新計算以下 SHA-256 摘要。",
+          )
+        : L(
+            "Only paths and contents were compared. This browser cannot compute new SHA-256 digests here.",
+            "已比對路徑和內容。這個瀏覽器目前無法重新計算 SHA-256 摘要。",
+          );
+      dialog(
+        L("Restored files", "復原結果") + " · " + total + " / " + initial.size,
+        `<p>${total === initial.size ? text : L("Some paths or contents differ.", "部分路徑或內容有差異。")}</p>
+        <div class="proof-list">${checks
+          .map(
+            (
+              c,
+            ) => `<details><summary><b>${c.ok ? "✓" : "!"}</b> ${esc(c.path)}</summary>
+          <div>${L("Original SHA-256", "原始摘要")}<code>${c.expected}</code></div>
+          <div>${L("After undo", "復原後")}<code>${c.sha256 || "—"}</code></div></details>`,
+          )
+          .join("")}</div>
+        <button class="border" type="button" id="proofFile">${L("Save check results · JSON", "儲存核對結果 · JSON")}</button>`,
+      );
+      document.getElementById("proofFile").onclick = () => {
+        const payload = {
+          sample: "course-handover",
+          version: data.version,
+          verified: total,
+          checks,
+        };
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(payload, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        a.download = "TidyStage-sample-recovery.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      };
+    },
     inventory() {
       dialog(
         L("Eight sample files", "8 份範例檔案"),

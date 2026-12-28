@@ -191,3 +191,32 @@ h1 span{color:var(--green)}
  .utilities{gap:6px}
  .kicker{font-size:11.5px}
 }
+
+.intro .origin {margin-top:15px;gap:clamp(14px,1.7vw,24px);font-size:13px}
+.intro .origin .plain {display:inline-flex;flex-direction:row;gap:6px;align-items:center;min-height:36px;font-size:inherit;font-weight:550;color:#284669;padding:0;white-space:nowrap}
+.intro .origin .plain:hover {color:#064acd;text-decoration:underline;text-underline-offset:4px}
+.intro .origin .plain svg {width:16px;height:16px}
+.intro .origin #repoLink {color:var(--green);font-weight:680}
+.intro .origin #repoLink svg:last-child {width:12px;height:12px}
+.proof-band {background:#eef5ff;border-top:1px solid #d6e5fa}
+.proof-wrap {display:flex;gap:28px;align-items:center;justify-content:space-between;padding-block:40px}
+.proof-wrap h3 {font-size:clamp(23px,2.2vw,30px);letter-spacing:-.04em;margin-bottom:10px}
+.proof-wrap p {line-height:1.6;max-width:650px;color:var(--dim);font-size:16px}
+.proof-wrap a {flex-shrink:0}
+.trialhead .plain,.language button {min-height:34px}
+@media(max-width:800px){
+ .proof-wrap {display:grid;justify-items:start;gap:17px}
+ .intro .origin {font-size:12.5px;gap:13px}
+ .foot {flex-wrap:wrap}
+}
+@media(max-width:415px){
+ .intro .actions{gap:9px}
+ .intro .origin {font-size:12px;gap:16px}
+ .trialhead {padding-inline:9px;gap:6px}
+}
+@media(max-width:365px){
+ .intro .actions .btn {font-size:12px;padding-inline:9px}
+ .intro .origin {font-size:11.5px;gap:10px}
+ .intro .actions .btn svg{display:none}
+ .trialhead .plain{font-size:11px}
+}

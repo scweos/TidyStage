@@ -6,8 +6,18 @@
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; font-src data:; img-src data: blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>TidyStage — Interactive technical case study · scweos</title>
-<meta name="description" content="An interactive case study in local file management for higher education. Compare a browser demonstration with the Python source and recorded dry runs.">
+<title>TidyStage · Find duplicate files and undo cleanup</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="TidyStage · Which copy should stay?">
+<meta property="og:url" content="https://scweos.github.io/TidyStage/">
+<meta property="og:image" content="https://scweos.github.io/TidyStage/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="TidyStage. Compare files, choose what to keep and undo the batch.">
+<meta property="og:description" content="Try a reversible cleanup with eight sample files, then trace a Word revision through two possible histories. No installation or uploads.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://scweos.github.io/TidyStage/">
+<meta name="description" content="An open-source duplicate file finder for macOS, Windows and Linux. Review SHA-256 matches, undo a batch and trace an edited Word copy with sample files in your browser.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiB2aWV3Qm94PSIwIDAgMTI4IDEyOCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBhcmlhLWhpZGRlbj0idHJ1ZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ0c0Jhc2UiIHgxPSIwLjQiIHkxPSIwIiB4Mj0iMC42OCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzYwYjVmZiIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjMzA4MGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTI0Y2UwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InRzRm9sZGVyIiB4MT0iMC41IiB5MT0iMCIgeDI9IjAuNSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzkwZTFmZiIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjMWE2MWY5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWI0M2M4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHg9IjQiIHk9IjQiIHJ4PSIzMSIgZmlsbD0idXJsKCN0c0Jhc2UpIi8+PHBhdGggZD0iTTQgNDhRNCA0MCAxNCA0MEg1Mkw2NiAyOVE3MCAyNSA4MCAyNUgxMTZRMTI0IDI1IDEyNCAzOFY5NFExMjQgMTI0IDkyIDEyNEgzNlE0IDEyNCA0IDkyWiIgZmlsbD0idXJsKCN0c0ZvbGRlcikiIG9wYWNpdHk9IjEiLz48cGF0aCBkPSJNMjMgNjRMNjQgNDMgMTA1IDY0IDY0IDg1WiIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMSIvPjxwYXRoIGQ9Ik0yMyA4MEwzMiA3NS41IDY0IDkyIDk2IDc1LjUgMTA1IDgwIDY0IDEwMVoiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjEiLz48L3N2Zz4=">
 <style>@@CSS@@</style>
 </head>
@@ -32,10 +42,13 @@
     <h1 data-key="headline">Which copy<br><span>should stay?</span></h1>
     <p class="lede" data-key="lead">Preview file cleanup before anything moves. Stage duplicate files, organize folders and undo the last batch.</p>
     <div class="actions">
-     <button id="tryNow" class="btn primary"><i data-i="folder"></i><span data-key="try">Open sample</span></button>
-     <button class="btn subtle" id="desktop"><i data-i="play"></i><span data-key="desktop">Desktop app</span></button>
+     <button aria-haspopup="dialog" id="tryNow" class="btn primary"><i data-i="folder"></i><span data-key="try">Open sample</span></button>
+     <button class="btn subtle" aria-haspopup="dialog" id="trace"><i data-i="layers"></i><span data-key="trace">Trace a revision</span></button>
     </div>
-    <div class="origin"><button class="plain" id="getcli"><i data-i="terminal"></i><span data-key="get">Get the CLI</span></button><span aria-hidden="true"> · </span><i data-i="git"></i> <span data-key="base">Based on</span> <a target="_blank" rel="noopener noreferrer" href="https://github.com/scweos/Escape-file-tools/tree/@@SHA@@">Escape File Tools <i data-i="external"></i></a>
+    <div class="origin">
+      <a class="plain" id="repoLink" href="https://github.com/scweos/TidyStage" target="_blank" rel="noopener noreferrer"><i data-i="github"></i>GitHub<i data-i="external"></i></a>
+      <button class="plain" id="desktop"><i data-i="play"></i><span data-key="desktop">Watch demo</span></button>
+      <button class="plain" id="getcli"><i data-i="terminal"></i><span data-key="get">Get the CLI</span></button>
     </div>
    </div>
    <button type="button" class="figure" id="showFolder" aria-label="Open sample">@@ART@@</button>
@@ -89,8 +102,14 @@
    <div id="cases"></div>
   </div>
  </section>
+ <div class="proof-band">
+   <div class="wrap proof-wrap">
+     <div><h3 data-key="testHeading">Did every file come back?</h3><p data-key="testDetail"></p></div>
+     <a class="btn subtle" href="https://github.com/scweos/TidyStage/blob/main/tools/verify_roundtrip.py" target="_blank" rel="noopener noreferrer"><span data-key="repeat">Reproduce the test</span><i data-i="external"></i></a>
+   </div>
+ </div>
 </main>
-<footer><div class="wrap foot"><div><strong>TidyStage</strong><span>scweos</span></div><button class="plain" id="about" data-key="about">Sources &amp; licenses</button><button class="plain" data-save><i data-i="download"></i><span data-key="save">Download HTML</span></button><a href="#overview" class="plain"><span data-key="back">Back to top</span><i data-i="up"></i></a></div></footer>
+<footer><div class="wrap foot"><div><strong>TidyStage</strong><span>scweos</span></div><a class="plain" href="https://github.com/scweos/TidyStage/issues/new/choose" target="_blank" rel="noopener noreferrer"><span data-key="feedback">Give feedback</span><i data-i="external"></i></a><button class="plain" id="about" data-key="about">Sources &amp; licenses</button><button class="plain" data-save><i data-i="download"></i><span data-key="save">Download HTML</span></button><a href="#overview" class="plain"><span data-key="back">Back to top</span><i data-i="up"></i></a></div></footer>
 <dialog id="tryPanel" aria-label="TidyStage">
   <div class="trialhead"><button class="plain" id="getTrial"><i data-i="download"></i><span data-key="saveTrial">Save sample app</span></button>
   <button class="plain" id="leaveTrial" autofocus><span data-key="leave">Back to case study</span><i data-i="x"></i></button></div>

@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const rawPage='<!doctype html>\n'+document.documentElement.outerHTML;
 const data=JSON.parse($('#data').textContent);
 const repo='https://github.com/scweos/Escape-file-tools';
-let zh=document.documentElement.lang.startsWith('zh');
+let zh=document.documentElement.lang.startsWith('zh') || new URLSearchParams(location.search).get('lang')==='zh-TW';
 const L=(a,b)=>zh?b:a;
 const icons={
  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
@@ -32,15 +32,18 @@ const icons={
 const icon=n=>`<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none">${icons[n]}</svg>`;
 $$('[data-i]').forEach(n=>n.outerHTML=icon(n.dataset.i));
 const dict={
- desktop:['Watch demo','操作示範'],
+ desktop:['Watch demo','操作示範'],trace:['Trace a revision','追溯版本'],
+ feedback:['Give feedback','提供意見'], repeat:['Reproduce the test','重做這項測試'],
+ testHeading:['Did every file come back?','每份檔案都回到原位了嗎？'],
+ testDetail:['We staged 240 duplicate copies in a folder of 1,200 generated files. After Undo, all 1,200 paths and SHA-256 digests matched the originals.','用 1,200 份模擬檔案測試，將 240 份副本移到暫存區。復原後，逐一核對 1,200 份檔案的路徑與 SHA-256 摘要，全部相符。'],
  headline:['Which copy<br><span>should stay?</span>','重複的檔案，<br><span>該留哪一份？</span>'],
- saveTrial:['Save sample app','下載試用版網頁'],leave:['Back to case study','回到案例'],
- get:['Get the CLI','取得命令列工具'],base:['Based on','原始專案'],stage:['Simulate apply &amp; undo','模擬執行與復原'],
+ saveTrial:['Save sample app','下載試用版網頁'],leave:['Back to TidyStage','回到首頁'],
+ get:['Python CLI','命令列工具'],base:['Based on','原始專案'],stage:['Simulate apply &amp; undo','模擬執行與復原'],
  verify:['Run all 22 checks','驗證全部 22 組'],
  skip:['Skip to demo','跳到互動示範'],top:['Overview','概覽'],demo:['Verification','驗證結果'],arch:['Architecture','技術架構'],priv:['Privacy','隱私保護'],
- save:['Download HTML','下載 HTML'],topic:['Desktop file manager','桌面檔案管理工具'],he:['v0.5.0b1','測試版 0.5.0b1'],
- lead:['TidyStage compares files by content. Choose a copy to keep, review the moves and undo the whole batch. Try it with eight sample files.','TidyStage 會比對檔案內容。你可以指定要留下的版本，逐一確認移動位置，也能整批復原。先用 8 份範例檔案試試看。'],
- try:['Open sample','開啟範例'],git:['View source','檢視原始碼'],sheetlabel:['PREVIEW','預覽操作'],localio:['LOCAL I/O','本機讀寫'],
+ save:['Download HTML','下載 HTML'],topic:['Open-source duplicate finder','開放原始碼的重複檔案比對工具'],he:['v0.5.0b1','測試版 0.5.0b1'],
+ lead:['Compare files by content, choose which copies to keep and undo the whole batch. Try it here with sample files. No installation or uploads.','比對檔案內容，選出要保留的副本。改變心意時，整批都能復原。用範例檔案直接試試，免安裝，也不用上傳檔案。'],
+ try:['Try 8 files','試用 8 份檔案'],git:['View source','檢視原始碼'],sheetlabel:['PREVIEW','預覽操作'],localio:['LOCAL I/O','本機讀寫'],
  demoK:['Content comparison','比對檔案內容'],demoH:['One digit changes the result','改一個數字，再比對一次'],count:['8 synthetic files','8 份範例檔案'],zip:['Sample ZIP','下載範例 ZIP'],
  story:['Two schedules list different classrooms. The email attachment matches the schedule for Room 204. Change its room number to 205 and compare the SHA-256 digests.','兩份同名課表寫著不同的教室。郵件附件和寫著 204 教室的課表內容相同。試著把附件裡的 204 改成 205，再比對 SHA-256 摘要。'],
  dedup:['Deduplicate','比對檔案內容'],organize:['Organize','分類整理'],rename:['Rename','批次重新命名'],reset:['Reset','重設'],output:['CLI output','命令列輸出'],
@@ -77,15 +80,22 @@ function spy(){
 }
 window.addEventListener('scroll',spy,{passive:true});window.addEventListener('resize',spy);
 const trialPage=()=>new TextDecoder().decode(decode('trial')).replace('<html lang="en">','<html lang="'+(zh?'zh-TW':'en')+'">');
-function openTrial(){
-  $('#trialFrame').srcdoc=trialPage();
-  $('#tryPanel').showModal();
+const historyPage=()=>new TextDecoder().decode(decode('history')).replace('<html lang="en">','<html lang="'+(zh?'zh-TW':'en')+'">');
+function openTrial(historyMode=false) {
+  const frame=$('#trialFrame'), panel=$('#tryPanel');
+  const title=historyMode?T('trace'):T('try');
+  frame.title=title;
+  panel.setAttribute('aria-label',title);
+  $('#getTrial span').textContent=historyMode?L('Save history demo','下載版本範例'):T('saveTrial');
+  frame.srcdoc=historyMode?historyPage():trialPage();
+  $('#getTrial').onclick=()=>save(frame.srcdoc,'text/html;charset=utf-8',historyMode?'TidyStage-History.html':'TidyStage-Try.html');
+  panel.showModal();
 }
-$('#getTrial').onclick=()=>save(trialPage(),'text/html;charset=utf-8','TidyStage-Try.html');
-$('#tryNow').onclick=openTrial;
-$('#showFolder').onclick=openTrial;
+$('#tryNow').onclick=()=>openTrial();
+$('#showFolder').onclick=()=>openTrial();
+$('#trace').onclick=()=>openTrial(true);
 $('#leaveTrial').onclick=()=>$('#tryPanel').close();
-$('#tryPanel').addEventListener('close',()=>$('#trialFrame').removeAttribute('srcdoc'));
+
 function dialog(title,html){
  $('#modal-title').textContent=title; $('#modal-body').innerHTML=html;$('#modal').showModal(); $('#modal-body').scrollTop=0;
 }
@@ -322,12 +332,12 @@ $('#verify').onclick=verifyAll;
 
 let picked='dedup';
 function nodes(){return {
- cli:['terminal',L('Command routing','指令分派'),L('Parse once, dispatch once','解析參數，分派指令'),L('The entry point resolves the directory and calls one command. Deduplication includes subfolders by default. Moving and renaming require an explicit recursive option.','程式先讀取路徑與參數，再呼叫指定的功能。尋找重複檔案時預設會檢查子資料夾，分類和重新命名則要另外勾選。'),59,68],
+ cli:['terminal',L('Command routing','指令分派'),L('Parse once, dispatch once','解析參數，分派指令'),L('The entry point resolves the directory and calls one command. Deduplication includes subfolders by default. Moving and renaming require an explicit recursive option.','程式先讀取路徑與參數，再呼叫指定的功能。尋找重複檔案時預設會檢查子資料夾，分類和重新命名則要另外勾選。'),59,70],
  dedup:['duplicate',L('Content matching','比對檔案內容'),L('Size first, then SHA-256','先按大小篩選，再算 SHA-256'),L('The size check rules out three of the eight samples. Python reads the remaining five in 1 MiB chunks, groups equal SHA-256 digests and keeps the first path in lexical order.','8 份範例中有 3 份的大小各不相同，第一輪就能排除。Python 將其餘 5 份檔案分段讀取，每次讀取 1 MiB 並計算 SHA-256。摘要相同時，預設保留依路徑排序後的第一份。'),14,22],
  organize:['folder',L('Extension folders','依副檔名分類'),L('A folder for each extension','每個副檔名對應一個資料夾'),L('A lowercase extension becomes the folder name. Recursive mode flattens the directory tree, so a preview is the place to check for lost folder context.','程式以小寫的副檔名建立資料夾。納入子資料夾後，原本分開的檔案會放在一起，請先確認是否仍能辨識課程與學期。'),8,14],
  rename:['edit',L('Batch naming','批次重新命名'),L('Predictable sequences','按固定順序編號'),L('Sorting paths fixes the order. The new stem uses a prefix, padded number and suffix. An optional date and replacement are applied before the last extension is restored.','程式依路徑排序，用前綴、流水號和後綴組成主檔名，再接回原本的副檔名。命令列另支援加上日期與取代主檔名中的字串。'),16,24],
- utils:['code',L('Shared planning','目的地檢查'),L('Reserve each target once','預先分配目標路徑'),L('The planner considers existing files and earlier moves. The next file gets a distinct destination even during a preview.','程式會同時檢查現有檔案和本批已預留的路徑。兩份同名檔案要移到同一個資料夾時，預覽就會顯示各自的新檔名。'),162,173],
- journal:['reset',L('Apply and undo','執行與復原'),L('Verify before moving','移動前驗證'),L('A journal is written before moving files. Undo checks identity, content and path availability. Each batch needs a quiet local directory and a backup.','移動前先寫入操作紀錄。復原前再核對檔案識別碼、內容與原路徑。請另外備份，並暫停其他程式的寫入作業。'),117,125]
+ utils:['code',L('Shared planning','目的地檢查'),L('Reserve each target once','預先分配目標路徑'),L('The planner considers existing files and earlier moves. The next file gets a distinct destination even during a preview.','程式會同時檢查現有檔案和本批已預留的路徑。兩份同名檔案要移到同一個資料夾時，預覽就會顯示各自的新檔名。'),192,206],
+ journal:['reset',L('Apply and undo','執行與復原'),L('Verify before moving','移動前驗證'),L('A journal is written before moving files. Undo checks identity, content and path availability. Each batch needs a quiet local directory and a backup.','移動前先寫入操作紀錄。復原前再核對檔案識別碼、內容與原路徑。請另外備份，並暫停其他程式的寫入作業。'),117,128]
 }}
 function branch(name,label,small=false){
  const [glyph,subtitle]=nodes()[name];
@@ -374,7 +384,7 @@ $('#about').onclick=()=>{
 };
 $('#desktop').onclick=()=>{
  const steps=L('Choose <b>Try a sample</b> to create eight temporary files. Select the copies to stage, review their destinations, then use <b>Undo</b> to check the original paths and contents.','按「試用範例」建立 8 份暫存檔案。選擇要暫存的副本，確認移動位置，再按「復原」核對原始路徑與檔案內容。');
- const status=L('The macOS app passed this recovery check on Apple silicon and under Rosetta. Windows and Linux packages still need native testing. The offline page itself only changes samples in memory.','macOS 版已在 Apple 晶片與 Rosetta 環境通過這項復原測試。Windows 與 Linux 安裝包仍待實機測試。離線網頁只會變更記憶體中的範例。');
+ const status=L('The recovery test ran on macOS, Windows Server 2022 and Ubuntu 24.04 in GitHub Actions. The desktop builds are still in testing. This browser sample runs in memory.','GitHub Actions 已在 macOS、Windows Server 2022 和 Ubuntu 24.04 完成復原測試。桌面版仍在測試中。此網頁只會變更記憶體中的範例。');
  dialog('TidyStage · 0.5.0b1',`<p>${steps}</p><img id="walk" alt="${L('Select, review, stage and restore two copies.','選取、檢查、暫存並復原兩份副本。')}" style="display:block;width:100%;max-width:635px;border:1px solid #d1ded8;border-radius:12px;margin:14px auto" src="data:image/gif;base64,${data.desktop}"><p>${status}</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button id="switchdiagram" class="btn small subtle">${L('See desktop architecture','查看桌面版架構')}</button><button id="nativedownload" class="btn small primary">${L('Download diagram','下載架構圖')}</button></div>`);
  let view=false;
  $('#switchdiagram').onclick=()=>{view=!view;$('#walk').src=view?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data.native):'data:image/gif;base64,'+data.desktop;$('#switchdiagram').textContent=view?L('Watch walkthrough','觀看操作示範'):L('See desktop architecture','查看桌面版架構')};
@@ -409,11 +419,11 @@ $('#stage').onclick=()=>{
 function language(v){
  clearTimeout(tipTimer);$('#note').classList.remove('seen');
  zh=v;document.documentElement.lang=zh?'zh-TW':'en';
- document.title=L('TidyStage — Interactive technical case study · scweos','TidyStage · 互動技術案例 · scweos');
+ document.title=L('TidyStage · Find duplicate files and undo cleanup','TidyStage · 比對重複檔案，隨時整批復原');
  $$('[data-key]').forEach(e=>e.innerHTML=T(e.dataset.key));
  $('#en').setAttribute('aria-pressed',!v);$('#cn').setAttribute('aria-pressed',v);
  $('#burger').setAttribute('aria-label',L('Menu','選單'));$('#close').setAttribute('aria-label',L('Close','關閉'));
- $('#showFolder').setAttribute('aria-label',T('try'));
+ $('#showFolder').setAttribute('aria-label',L('Open the sample folder','開啟範例資料夾'));
  $('#reset').setAttribute('aria-label',T('reset'));$('#svg').setAttribute('aria-label',T('svg'));
  $('.tabs').setAttribute('aria-label',L('Commands','指令'));
  $$('.save').forEach(b=>b.setAttribute('aria-label',T('save')));
@@ -421,3 +431,18 @@ function language(v){
 }
 $('#en').onclick=()=>language(false);$('#cn').onclick=()=>language(true);
 language(zh);spy();
+function linkedSample(){
+  if(!$('#tryPanel').open && ['#try','#history'].includes(location.hash)) {
+    const key=location.hash==='#history'?'trace':'tryNow';
+    $('#'+key).focus({preventScroll:true});
+    openTrial(key==='trace');
+  }
+}
+window.addEventListener('hashchange',linkedSample);
+$('#tryPanel').addEventListener('close',()=>{
+  if ($('#tryPanel').open) return;
+  $('#trialFrame').removeAttribute('srcdoc');
+  if(['#try','#history'].includes(location.hash) && location.protocol!=='file:')
+    history.replaceState(null,'',location.pathname+location.search);
+});
+linkedSample();

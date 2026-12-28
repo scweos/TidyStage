@@ -528,3 +528,47 @@ input {
     padding: 0 7px;
   }
 }
+
+.proof-list {
+  margin: 16px 0;
+}
+.proof-list details {
+  border-top: 1px solid var(--line);
+  padding-block: 1px;
+}
+.proof-list summary {
+  cursor: pointer;
+  padding: 11px 2px;
+  font-weight: 550;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.proof-list summary b {
+  margin-inline: 6px;
+  color: var(--a);
+}
+.proof-list details div {
+  font-size: 13px;
+  color: var(--mut);
+  margin: 4px 0 10px;
+}
+.proof-list code {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 6px;
+  line-height: 1.6;
+}
+#proofFile {
+  margin-bottom: 10px;
+}
+@media (max-width: 600px) {
+  .message.ok {
+    flex-wrap: wrap;
+  }
+  .message.ok .grow {
+    flex-basis: 72%;
+  }
+  .message.ok button {
+    margin-left: auto;
+  }
+}
