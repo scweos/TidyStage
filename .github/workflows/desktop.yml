@@ -59,7 +59,11 @@ jobs:
         run: |
           Expand-Archive -Path (Get-Item dist/*Windows-x64.zip) -DestinationPath "$env:RUNNER_TEMP/review"
           $app = Start-Process -FilePath "$env:RUNNER_TEMP/review/TidyStage/TidyStage.exe" -ArgumentList "--self-test" -PassThru -Wait
-          if ($app.ExitCode -ne 0) { throw "WebView2 test failed" }
+          if ($app.ExitCode -ne 0) {
+            $stages = @{10="controller"; 11="document"; 12="bridge"; 13="engine"; 14="sample"}
+            $step = $stages[[int]$app.ExitCode]
+            throw "WebView2 test failed (exit $($app.ExitCode), waiting for $step)"
+          }
       - name: Install and run the Debian package in a virtual display
         if: runner.os == 'Linux'
         run: |

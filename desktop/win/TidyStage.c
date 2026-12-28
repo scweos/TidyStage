@@ -20,7 +20,10 @@ static ICoreWebView2Controller *controller;
 static ICoreWebView2 *view;
 static wchar_t root[MAXP], browser[MAXP];
 static HANDLE engine, writer, reader;
-static BOOL testing, writing, started, closed;
+static BOOL testing, writing, started, closed, initialDocument;
+// Test diagnostics are numeric only. Never include working paths or file data.
+enum { WAIT_CONTROLLER = 10, WAIT_DOCUMENT, WAIT_BRIDGE, WAIT_ENGINE, WAIT_SAMPLE };
+static int pendingStep = WAIT_CONTROLLER;
 static void stop(int code) {
     if (closed)
         return;
@@ -203,18 +206,23 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM a, LPARAM b) {
         wchar_t *json = (wchar_t *)b;
         if (!wcsstr(json, L"\"kind\":\"progress\""))
             writing = FALSE;
-        if (view)
-            ICoreWebView2_PostWebMessageAsJson(view, json);
+        if (view && FAILED(ICoreWebView2_PostWebMessageAsJson(view, json))) {
+            free(json);
+            PostMessageW(wnd, FAILED_ENGINE, 0, 0);
+            return 0;
+        }
         if (testing && !started && wcsstr(json, L"\"kind\":\"hello\"")) {
             started = TRUE;
-            ICoreWebView2_ExecuteScript(view, L"void window.selfRun()", NULL);
+            pendingStep = WAIT_SAMPLE;
+            if (FAILED(ICoreWebView2_ExecuteScript(view, L"void window.selfRun()", NULL)))
+                PostMessageW(wnd, FAILED_ENGINE, 0, 0);
         }
         free(json);
         return 0;
     }
     case WM_TIMER:
-        if (testing)
-            stop(1);
+        if (testing && a == 1)
+            stop(pendingStep);
         return 0;
     case FAILED_ENGINE:
         if (!closed)
@@ -252,6 +260,8 @@ static HRESULT STDMETHODCALLTYPE bridgeInvoke(ICoreWebView2WebMessageReceivedEve
                                               ICoreWebView2 *sender,
                                               ICoreWebView2WebMessageReceivedEventArgs *args) {
     LPWSTR s = NULL;
+    if (!started)
+        pendingStep = WAIT_ENGINE;
     if (SUCCEEDED(ICoreWebView2WebMessageReceivedEventArgs_TryGetWebMessageAsString(args, &s)) &&
         s) {
         if (!wcscmp(s, L"choose"))
@@ -277,9 +287,19 @@ static HRESULT STDMETHODCALLTYPE guardInvoke(ICoreWebView2NavigationStartingEven
                                              ICoreWebView2 *sender,
                                              ICoreWebView2NavigationStartingEventArgs *args) {
     PWSTR uri = NULL;
-    if (FAILED(ICoreWebView2NavigationStartingEventArgs_get_Uri(args, &uri)) || !uri ||
-        wcscmp(uri, L"about:blank"))
+    // NavigateToString can report a data URL during NavigationStarting even
+    // though the loaded document has about:blank as its origin. Only our first
+    // in-memory navigation is allowed. Block all following navigations.
+    BOOL allow = initialDocument &&
+        SUCCEEDED(ICoreWebView2NavigationStartingEventArgs_get_Uri(args, &uri)) && uri &&
+        (!wcscmp(uri, L"about:blank") ||
+         !_wcsnicmp(uri, L"data:text/html;", 15) ||
+         !_wcsnicmp(uri, L"data:text/html,", 15));
+    initialDocument = FALSE;
+    if (!allow)
         ICoreWebView2NavigationStartingEventArgs_put_Cancel(args, TRUE);
+    else
+        pendingStep = WAIT_BRIDGE;
     if (uri)
         CoTaskMemFree(uri);
     return S_OK;
@@ -309,8 +329,11 @@ createdInvoke(ICoreWebView2CreateCoreWebView2ControllerCompletedHandler *self, H
         ICoreWebView2Settings_Release(settings);
     }
     EventRegistrationToken token;
-    ICoreWebView2_add_WebMessageReceived(view, &bridge, &token);
-    ICoreWebView2_add_NavigationStarting(view, &guard, &token);
+    if (FAILED(ICoreWebView2_add_WebMessageReceived(view, &bridge, &token)) ||
+        FAILED(ICoreWebView2_add_NavigationStarting(view, &guard, &token))) {
+        PostMessageW(wnd, FAILED_ENGINE, 0, 0);
+        return E_FAIL;
+    }
     resize();
     ICoreWebView2Controller_put_IsVisible(ctrl, TRUE);
     wchar_t path[MAXP];
@@ -333,6 +356,8 @@ createdInvoke(ICoreWebView2CreateCoreWebView2ControllerCompletedHandler *self, H
     fclose(file);
     wchar_t *html = wide(data);
     free(data);
+    initialDocument = TRUE;
+    pendingStep = WAIT_DOCUMENT;
     if (!html || FAILED(ICoreWebView2_NavigateToString(view, html)))
         PostMessageW(wnd, FAILED_ENGINE, 0, 0);
     free(html);
@@ -384,9 +409,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prev, LPSTR cmd, int show) {
                         NULL, NULL, instance, NULL);
     if (!wnd)
         return 1;
-    if (!testing)
-        ShowWindow(wnd, SW_SHOW);
-    else
+    // Give WebView2 a visible surface during the smoke test, without taking focus.
+    ShowWindow(wnd, testing ? SW_SHOWNOACTIVATE : SW_SHOW);
+    if (testing)
         SetTimer(wnd, 1, 45000, NULL);
     wchar_t path[MAXP];
     swprintf(path, MAXP, L"%ls\\runtime\\WebView2Loader.dll", root);
