@@ -2,6 +2,10 @@
 
 Use a trusted local working copy, a separate backup and one writer at a time. Keep the application outside the directory you are reorganizing. A repository root, shared upload directory or live sync folder is a poor first test.
 
+## From the desktop
+
+Select the same local folder, then choose **Undo a batch**. Review all paths and confirm the restore. A full batch must be restored together. An edited file, an occupied original path or missing journal data stops the operation. Reselect the same folder after a restart. The sample lives only for the current session.
+
 ## What the application records
 
 1. The planner takes a sorted snapshot. It skips links, multi-link files, special files, recognized offline placeholders, other devices and reserved metadata directories. Permission and I/O errors stop processing. An ignored directory is counted once. Skips are not an inventory.
@@ -20,6 +24,8 @@ A batch is **not atomic**. A failed batch can leave a `.pending` journal. Stop o
 
 Staging retains the full data. It frees zero bytes and is not encryption, a recycle bin or a retention policy. A cloud client may sync hidden files and logs independently. Avoid overlapping roots, concurrent modifications, untrusted directories, network drives and elevated privileges. This CLI does not defend against adversarial filesystem races. Use `--summary` for counts and synthetic names in bug reports.
 
-## 中文操作要点
+## 復原時的注意事項
 
-请用可信的本机目录和独立备份。程序先记录清单，再用同卷硬链接移动文件。整批操作无法保证原子性。失败后先停止写入，完整备份当前目录及隐藏记录，再预览 `undo`。文件缺失、两处名称同时存在或日志损坏时，不强行修改记录。暂存不会释放空间，撤回会保留空目录和历史记录。不要用清空 `.tidystage` 的方式解除锁定。
+桌面版請重新選取同一個資料夾，按「復原上一批」，逐一確認路徑後再復原。復原時須一次處理整批檔案。重新開啟程式後，只要原本的資料夾與操作紀錄仍在，就能查閱尚未復原的批次。練習用的範例檔案會在離開範例或結束程式時清除。
+
+請選擇可信任的本機資料夾，並另外備份。程式先寫入操作清單，再透過同一磁碟區的硬連結移動檔案。整批操作可能中途停止。失敗後先停止寫入，完整備份目前資料夾及隱藏紀錄，再預覽 `undo`。檔案遺失、兩處名稱同時存在或操作紀錄損壞時，請勿自行更動紀錄。暫存不會釋放空間，復原會保留空資料夾和歷史紀錄。請勿用清空 `.tidystage` 的方式解除鎖定。

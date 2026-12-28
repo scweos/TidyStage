@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1090" viewBox="0 0 1480 1090" lang="en" role="img" aria-labelledby="title desc">
-<title id="title">TidyStage · Python CLI architecture / Python 命令行工具架构</title>
-<desc id="desc">The CLI dispatches to one of three independent modules. Shared file helpers support each operation. Each command previews changes by default. 命令行入口按命令分派给去重、归档或重命名模块，三者共用文件工具，默认只预览。</desc>
+<title id="title">TidyStage · Python CLI architecture / Python 命令列工具架構</title>
+<desc id="desc">The CLI dispatches to one of three independent modules. Shared file helpers support each operation. Each command previews changes by default. 命令列入口按指令分派給比對重複檔案、歸檔或重新命名模組，三者共用檔案工具，預設僅顯示預覽。</desc>
 <defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#a5bfb6" opacity=".55"/></pattern><marker id="arrow" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto" viewBox="0 0 8 8"><path d="M1 1 7.5 4 1 7" fill="none" stroke="#269275" stroke-width="1.2"/></marker></defs>
 <rect width="1480" height="1090" fill="#f5f9f7"/><rect y="164" width="1480" height="630" fill="url(#dots)"/>
 <g font-family="Inter,Arial,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
 <text x="60" y="55" font-size="17" font-weight="600" text-anchor="start" fill="#007657" letter-spacing="1" font-family="SFMono-Regular,Consolas,Menlo,monospace">scweos    /    SOFTWARE ARCHITECTURE</text>
 <text x="60" y="121" font-size="54" font-weight="680" text-anchor="start" fill="#0c2723" letter-spacing="-2">TidyStage</text>
-<text x="1420" y="77" font-size="26" font-weight="580" text-anchor="end" fill="#0c2723" letter-spacing="0">Python CLI  /  命令行工具架构</text>
-<text x="1420" y="118" font-size="18" font-weight="450" text-anchor="end" fill="#4e605c" letter-spacing="0">v0.2.0rc1   ·   Python ≥ 3.8   ·   Standard library  /  标准库</text>
+<text x="1420" y="77" font-size="26" font-weight="580" text-anchor="end" fill="#0c2723" letter-spacing="0">Python CLI  /  命令列工具架構</text>
+<text x="1420" y="118" font-size="18" font-weight="450" text-anchor="end" fill="#4e605c" letter-spacing="0">v0.3.0rc1   ·   Python ≥ 3.8   ·   Standard library  /  標準函式庫</text>
 <path d="M60 157H1420" stroke="#bed0ca"/>
 <rect x="390" y="194" width="700" height="104" rx="16" fill="#0d3029" stroke="#0d3029" stroke-width="1.4"/>
 <text x="740" y="237" font-size="27" font-weight="600" text-anchor="middle" fill="#92f1cf" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">tidystage   →   cli.py  /  main()</text>
-<text x="740" y="273" font-size="18" font-weight="480" text-anchor="middle" fill="#ffffff" letter-spacing="0">Parse arguments and dispatch one command   /   解析参数，分派到一个子命令</text>
+<text x="740" y="273" font-size="18" font-weight="480" text-anchor="middle" fill="#ffffff" letter-spacing="0">Parse arguments and dispatch one command   /   解析參數，分派到一個子指令</text>
 <path d="M740 298V330H280V373" fill="none" stroke="#269275" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arrow)" />
 <path d="M740 329V373" fill="none" stroke="#269275" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arrow)" />
 <path d="M740 330H1200V373" fill="none" stroke="#269275" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arrow)" />
@@ -24,48 +24,48 @@
 <rect x="60" y="378" width="440" height="257" rx="16" fill="#fff" stroke="#c7d7d2" stroke-width="1.4"/>
 <text x="85" y="418" font-size="24" font-weight="600" text-anchor="start" fill="#007657" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">dedup.py</text>
 <text x="471" y="416" font-size="17" font-weight="500" text-anchor="end" fill="#6a8079" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">01</text>
-<text x="85" y="457" font-size="20" font-weight="640" text-anchor="start" fill="#0c2723" letter-spacing="0">Content deduplication  /  按内容去重</text>
+<text x="85" y="457" font-size="20" font-weight="640" text-anchor="start" fill="#0c2723" letter-spacing="0">Content deduplication  /  比對檔案內容</text>
 <text x="85" y="495" font-size="17" font-weight="450" text-anchor="start" fill="#4e605c" letter-spacing="0">Group by byte size. Hash only equal-size</text>
 <text x="85" y="519" font-size="17" font-weight="450" text-anchor="start" fill="#4e605c" letter-spacing="0">candidates in 1 MiB chunks with SHA-256.</text>
 <text x="85" y="543" font-size="17" font-weight="450" text-anchor="start" fill="#4e605c" letter-spacing="0">Keep the first path in lexical order.</text>
-<text x="85" y="582" font-size="17" font-weight="480" text-anchor="start" fill="#0c2723" letter-spacing="0">先按字节数分组，仅对同大小候选文件</text>
-<text x="85" y="608" font-size="17" font-weight="480" text-anchor="start" fill="#0c2723" letter-spacing="0">分块计算 SHA-256。按路径字典序保留首份。</text>
+<text x="85" y="582" font-size="17" font-weight="480" text-anchor="start" fill="#0c2723" letter-spacing="0">先按位元組數分組，僅對同大小候選檔案</text>
+<text x="85" y="608" font-size="17" font-weight="480" text-anchor="start" fill="#0c2723" letter-spacing="0">分段計算 SHA-256。按路徑字典順序保留第一份。</text>
 <rect x="520" y="378" width="440" height="257" rx="16" fill="#fff" stroke="#c7d7d2" stroke-width="1.4"/>
 <text x="545" y="418" font-size="24" font-weight="600" text-anchor="start" fill="#007657" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">organize.py</text>
 <text x="931" y="416" font-size="17" font-weight="500" text-anchor="end" fill="#6a8079" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">02</text>
-<text x="545" y="457" font-size="20" font-weight="640" text-anchor="start" fill="#0c2723" letter-spacing="0">File organization  /  按扩展名归档</text>
+<text x="545" y="457" font-size="20" font-weight="640" text-anchor="start" fill="#0c2723" letter-spacing="0">File organization  /  依副檔名分類</text>
 <text x="545" y="495" font-size="17" font-weight="450" text-anchor="start" fill="#4e605c" letter-spacing="0">Group by lowercase extension. Files without</text>
 <text x="545" y="519" font-size="17" font-weight="450" text-anchor="start" fill="#4e605c" letter-spacing="0">one go to no_extension. Recursion flattens</text>
 <text x="545" y="543" font-size="17" font-weight="450" text-anchor="start" fill="#4e605c" letter-spacing="0">the original folder structure.</text>
-<text x="545" y="582" font-size="17" font-weight="480" text-anchor="start" fill="#0c2723" letter-spacing="0">按小写扩展名分目录，无扩展名的文件归入</text>
-<text x="545" y="608" font-size="17" font-weight="480" text-anchor="start" fill="#0c2723" letter-spacing="0">no_extension。递归归档不保留原目录层级。</text>
+<text x="545" y="582" font-size="17" font-weight="480" text-anchor="start" fill="#0c2723" letter-spacing="0">按小寫副檔名分資料夾，無副檔名的檔案歸入</text>
+<text x="545" y="608" font-size="17" font-weight="480" text-anchor="start" fill="#0c2723" letter-spacing="0">no_extension。遞迴歸檔不保留原資料夾階層。</text>
 <rect x="980" y="378" width="440" height="257" rx="16" fill="#fff" stroke="#c7d7d2" stroke-width="1.4"/>
 <text x="1005" y="418" font-size="24" font-weight="600" text-anchor="start" fill="#007657" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">rename.py</text>
 <text x="1391" y="416" font-size="17" font-weight="500" text-anchor="end" fill="#6a8079" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">03</text>
-<text x="1005" y="457" font-size="20" font-weight="640" text-anchor="start" fill="#0c2723" letter-spacing="0">Batch renaming  /  批量重命名</text>
+<text x="1005" y="457" font-size="20" font-weight="640" text-anchor="start" fill="#0c2723" letter-spacing="0">Batch renaming  /  批次重新命名</text>
 <text x="1005" y="495" font-size="17" font-weight="450" text-anchor="start" fill="#4e605c" letter-spacing="0">Sort paths, build numbered stems, apply</text>
 <text x="1005" y="519" font-size="17" font-weight="450" text-anchor="start" fill="#4e605c" letter-spacing="0">optional replacement, then restore the</text>
 <text x="1005" y="543" font-size="17" font-weight="450" text-anchor="start" fill="#4e605c" letter-spacing="0">final extension in the same directory.</text>
-<text x="1005" y="582" font-size="17" font-weight="480" text-anchor="start" fill="#0c2723" letter-spacing="0">按路径排序并生成带编号的主名，按需替换</text>
-<text x="1005" y="608" font-size="17" font-weight="480" text-anchor="start" fill="#0c2723" letter-spacing="0">主名中的文本。保留所在目录和末尾扩展名。</text>
+<text x="1005" y="582" font-size="17" font-weight="480" text-anchor="start" fill="#0c2723" letter-spacing="0">按路徑排序並產生帶編號的主檔名，按需替換</text>
+<text x="1005" y="608" font-size="17" font-weight="480" text-anchor="start" fill="#0c2723" letter-spacing="0">主檔名中的文字。保留所在資料夾和末尾副檔名。</text>
 <rect x="60" y="690" width="1360" height="101" rx="16" fill="#e2f6ed" stroke="#a2d6be" stroke-width="1.4"/>
 <text x="86" y="731" font-size="23" font-weight="600" text-anchor="start" fill="#007657" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">utils.py</text>
 <text x="86" y="764" font-size="17" font-weight="550" text-anchor="start" fill="#0c2723" letter-spacing="0">Shared helpers  /  共用工具</text>
 <text x="384" y="730" font-size="20" font-weight="580" text-anchor="start" fill="#007657" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">snapshot()</text>
-<text x="384" y="764" font-size="17" font-weight="470" text-anchor="start" fill="#0c2723" letter-spacing="0">Scan &amp; filter  /  遍历与忽略规则</text>
+<text x="384" y="764" font-size="17" font-weight="470" text-anchor="start" fill="#0c2723" letter-spacing="0">Scan &amp; filter  /  走訪與忽略規則</text>
 <text x="742" y="730" font-size="20" font-weight="580" text-anchor="start" fill="#007657" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">Targets.reserve()</text>
-<text x="742" y="764" font-size="17" font-weight="470" text-anchor="start" fill="#0c2723" letter-spacing="0">Avoid collisions  /  预留路径</text>
+<text x="742" y="764" font-size="17" font-weight="470" text-anchor="start" fill="#0c2723" letter-spacing="0">Avoid collisions  /  預留路徑</text>
 <text x="1036" y="730" font-size="20" font-weight="580" text-anchor="start" fill="#007657" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">Plan.token()</text>
-<text x="1036" y="764" font-size="17" font-weight="470" text-anchor="start" fill="#0c2723" letter-spacing="0">Plan ID  /  计划编号</text>
+<text x="1036" y="764" font-size="17" font-weight="470" text-anchor="start" fill="#0c2723" letter-spacing="0">Plan ID  /  作業編號</text>
 <rect x="60" y="824" width="1360" height="169" rx="16" fill="#0d3029" stroke="#0d3029" stroke-width="1.4"/>
-<text x="88" y="863" font-size="24" font-weight="570" text-anchor="start" fill="#fff" letter-spacing="0">journal.py   /   记录与撤回</text>
+<text x="88" y="863" font-size="24" font-weight="570" text-anchor="start" fill="#fff" letter-spacing="0">journal.py   /   紀錄與復原</text>
 <text x="88" y="901" font-size="18" font-weight="600" text-anchor="start" fill="#8bf3ce" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">preview</text>
 <text x="324" y="901" font-size="18" font-weight="550" text-anchor="start" fill="#fff" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">--expect ID</text>
-<text x="630" y="901" font-size="18" font-weight="400" text-anchor="start" fill="#e2f7f1" letter-spacing="0">Require the reviewed plan ID.   /   计划编号变化时停止执行。</text>
+<text x="630" y="901" font-size="18" font-weight="400" text-anchor="start" fill="#e2f7f1" letter-spacing="0">Require the reviewed plan ID.   /   作業編號變化時停止執行。</text>
 <text x="88" y="935" font-size="18" font-weight="600" text-anchor="start" fill="#8bf3ce" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">apply  /  undo</text>
 <text x="324" y="935" font-size="18" font-weight="550" text-anchor="start" fill="#fff" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">--apply</text>
-<text x="630" y="935" font-size="18" font-weight="400" text-anchor="start" fill="#e2f7f1" letter-spacing="0">Keep a local journal.   /   先记录再移动，副本转入暂存区。</text>
-<text x="88" y="970" font-size="17" font-weight="400" text-anchor="start" fill="#bdd9cf" letter-spacing="0">Undo checks content and refuses occupied paths. Staging frees no space.   /   撤回前核验内容，遇占用即停止。暂存不释放空间。</text>
-<text x="60" y="1046" font-size="16" font-weight="500" text-anchor="start" fill="#4e605c" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">scweos / TidyStage 0.2.0rc1   ·   Based on Escape-file-tools @ bfc46e0</text>
-<text x="1420" y="1046" font-size="17" font-weight="550" text-anchor="end" fill="#007657" letter-spacing="0">Local processing   /   本地处理</text>
+<text x="630" y="935" font-size="18" font-weight="400" text-anchor="start" fill="#e2f7f1" letter-spacing="0">Keep a local journal.   /   先記錄再移動，副本轉入暫存區。</text>
+<text x="88" y="970" font-size="17" font-weight="400" text-anchor="start" fill="#bdd9cf" letter-spacing="0">Undo checks content and refuses occupied paths. Staging frees no space.   /   復原前驗證內容，遇佔用即停止。暫存不釋放空間。</text>
+<text x="60" y="1046" font-size="16" font-weight="500" text-anchor="start" fill="#4e605c" letter-spacing="0" font-family="SFMono-Regular,Consolas,Menlo,monospace">scweos / TidyStage 0.3.0rc1   ·   Based on Escape-file-tools @ bfc46e0</text>
+<text x="1420" y="1046" font-size="17" font-weight="550" text-anchor="end" fill="#007657" letter-spacing="0">Local processing   /   本機處理</text>
 </g></svg>

@@ -21,7 +21,7 @@
   </a>
   <nav id="nav"><a href="#overview" class="active" data-key="top">Overview</a><a href="#demo" data-key="demo">Live demo</a><a href="#architecture" data-key="arch">Architecture</a><a href="#privacy" data-key="priv">Privacy</a></nav>
   <div class="utilities">
-   <div class="language" role="group" aria-label="Language / 语言"><button id="en" lang="en" aria-pressed="true">EN</button><button id="cn" lang="zh-Hans" aria-pressed="false">中文</button></div>
+   <div class="language" role="group" aria-label="Language / 語言"><button id="en" lang="en" aria-pressed="true">EN</button><button id="cn" lang="zh-TW" aria-pressed="false">繁中</button></div>
    <button class="btn subtle save" data-save><i data-i="download"></i><span data-key="save">Download HTML</span></button>
    <button id="burger" class="icon-btn" aria-controls="nav" aria-expanded="false"><i data-i="menu"></i></button>
   </div>
@@ -31,14 +31,14 @@
  <section class="hero" id="overview">
   <div class="wrap herogrid">
    <div class="intro">
-    <div class="kicker"><span class="dash"></span><span data-key="topic">Local file toolkit</span><b>/</b><span data-key="he">v0.2.0rc1</span></div>
+    <div class="kicker"><span class="dash"></span><span data-key="topic">Local file toolkit</span><b>/</b><span data-key="he">v0.3.0rc1</span></div>
     <h1>Tidy<span>Stage</span></h1>
     <p class="lede" data-key="lead">Preview file cleanup before anything moves. Stage duplicate files, organize folders and undo the last batch.</p>
     <div class="actions">
      <a href="#demo" class="btn primary"><i data-i="play"></i><span data-key="try">Try the demo</span></a>
-     <button class="btn subtle" id="getcli"><i data-i="terminal"></i><span data-key="get">Get the CLI</span></button>
+     <button class="btn subtle" id="desktop"><i data-i="layers"></i><span data-key="desktop">Desktop app</span></button>
     </div>
-    <div class="origin"><i data-i="git"></i> <span data-key="base">Based on</span> <a target="_blank" rel="noopener noreferrer" href="https://github.com/scweos/Escape-file-tools/tree/@@SHA@@">Escape File Tools <i data-i="external"></i></a>
+    <div class="origin"><button class="plain" id="getcli"><i data-i="terminal"></i><span data-key="get">Get the CLI</span></button><span aria-hidden="true"> · </span><i data-i="git"></i> <span data-key="base">Based on</span> <a target="_blank" rel="noopener noreferrer" href="https://github.com/scweos/Escape-file-tools/tree/@@SHA@@">Escape File Tools <i data-i="external"></i></a>
     </div>
    </div>
    <button type="button" class="figure" id="layerBtn" aria-pressed="false">@@ART@@<span class="stackcontrol"><i data-i="layers"></i><span data-key="collapse">Stack layers</span></span></button>
@@ -82,7 +82,7 @@
    </div>
    <p class="sub" data-key="archSub">Select a module to see the decision it makes and the Python that implements it.</p>
    <div class="blueprint"><div id="diagram"></div><div id="codepanel"></div></div>
-   <div class="rev"><span>scweos / TidyStage <b>·</b> v0.2.0rc1</span><span data-key="stdlib">Python 3.8+ · Standard library only at runtime</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/scweos/Escape-file-tools/commit/@@SHA@@"><i data-i="git"></i>Base · bfc46e0<i data-i="external"></i></a></div>
+   <div class="rev"><span>scweos / TidyStage <b>·</b> v0.3.0rc1</span><span data-key="stdlib">Python 3.8+ · Standard library only at runtime</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/scweos/Escape-file-tools/commit/@@SHA@@"><i data-i="git"></i>Base · bfc46e0<i data-i="external"></i></a></div>
   </div>
  </section>
  <section id="privacy">
@@ -96,7 +96,7 @@
 <footer><div class="wrap foot"><div><strong>TidyStage</strong><span>scweos</span></div><button class="plain" id="about" data-key="about">Sources &amp; licenses</button><button class="plain" data-save><i data-i="download"></i><span data-key="save">Download HTML</span></button><a href="#overview" class="plain"><span data-key="back">Back to top</span><i data-i="up"></i></a></div></footer>
 <dialog id="modal" aria-labelledby="modal-title"><div class="modal-h"><h3 id="modal-title"></h3><button class="icon-btn" id="close" autofocus><i data-i="x"></i></button></div><div id="modal-body"></div></dialog>
 <div id="note" role="status"></div><div class="sr" aria-live="polite" id="status"></div>
-<noscript>This offline demonstration needs JavaScript. 本地演示需要启用 JavaScript。</noscript>
+<noscript>This offline demonstration needs JavaScript. 離線示範需要啟用 JavaScript。</noscript>
 <script id="data" type="application/json">@@EVIDENCE@@</script>
 <script>
 @@SCRIPT@@

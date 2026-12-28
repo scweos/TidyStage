@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tidystage"
-version = "0.2.0rc1"
-description = "Preview duplicate files and batch moves, stage copies locally, and undo the latest batch."
+version = "0.3.0rc1"
+description = "Preview file cleanup, stage duplicate copies and undo the latest batch with a local Python CLI."
 readme = "README.md"
 requires-python = ">=3.8"
 license = "MIT"

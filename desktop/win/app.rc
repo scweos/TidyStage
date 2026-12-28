@@ -1,0 +1,27 @@
+1 ICON "AppIcon.ico"
+1 VERSIONINFO
+ FILEVERSION 0,3,0,1
+ PRODUCTVERSION 0,3,0,1
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 2
+ FILEOS 0x40004L
+ FILETYPE 1
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "CompanyName", "scweos\0"
+   VALUE "FileDescription", "TidyStage desktop file manager\0"
+   VALUE "FileVersion", "0.3.0rc1\0"
+   VALUE "InternalName", "TidyStage\0"
+   VALUE "OriginalFilename", "TidyStage.exe\0"
+   VALUE "ProductName", "TidyStage\0"
+   VALUE "ProductVersion", "0.3.0rc1\0"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+   VALUE "Translation", 0x409, 1200
+ END
+END

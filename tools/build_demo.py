@@ -58,6 +58,8 @@ def main():
                 python=sys.version.split()[0], pyz=b64(pyz), cliDemo=demo.stdout,
                 binaryDigest=hashlib.sha256(pyz).hexdigest(),
                 ofl=(WEB / "INTER-LICENSE.txt").read_text(encoding="utf-8"),
+                desktop=b64((DOCS / "desktop.gif").read_bytes()),
+                native=(DOCS / "desktop.svg").read_text(encoding="utf-8"),
                 diagram=(DOCS / "architecture.svg").read_text(encoding="utf-8"))
     for variant in (0, 1):
         with tempfile.TemporaryDirectory() as tmp:
@@ -86,14 +88,14 @@ def main():
             files["SHA256SUMS.txt"] = "".join(
                 f"{hashlib.sha256(v).hexdigest()}  {k}\n" for k, v in files.items())
             files["readme.txt"] = (
-                f"TidyStage {__version__} — 8 synthetic files / 8 个模拟文件\n"
-                f"Room / 教室 {204 + variant}    Groups / 重复组 {2 - variant}\n"
+                f"TidyStage {__version__} — 8 synthetic files / 8 份範例檔案\n"
+                f"Room / 教室 {204 + variant}    Groups / 重複群組 {2 - variant}\n"
                 "Run in the unzipped folder with tidystage.pyz present.\n"
-                "在解压目录内放入 tidystage.pyz，再运行下列预览命令。\n"
+                "將 tidystage.pyz 放入解壓縮後的資料夾，再執行下列指令以預覽變更。\n"
                 "python3 tidystage.pyz dedup handover --json\n"
                 "python3 tidystage.pyz organize handover --recursive --json\n"
                 "python3 tidystage.pyz rename handover --prefix lab_ --json\n"
-                "The recorded output omits the local plan_id. 预存记录省略本机计划编号。\n")
+                "The recorded output omits the local plan_id. 預先儲存的紀錄省略本機作業編號。\n")
             for key in (f"d{variant}", "o0", "o1", "r0lab_1"):
                 files[f"reference/{key}.json"] = data["logs"][key]
             data[f"zip{variant}"] = b64(archive(files))

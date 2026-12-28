@@ -10,7 +10,7 @@ from dataclasses import replace
 
 from .dedup import digest
 from .utils import (STATE, Move, Plan, Record, Refuse, checked, exists,
-                    redirected, relative)
+                    redirected, relative, progress)
 
 HISTORY = re.compile(r"^(\d{12})\.(pending|json|undone)$")
 
@@ -88,7 +88,8 @@ def undo_plan(root):
         held = manifest["command"] == "dedup"
         plan = Plan("undo", len(manifest["actions"]), 0, journal=journal.name)
         seen = set()
-        for action in reversed(manifest["actions"]):
+        for index, action in enumerate(reversed(manifest["actions"])):
+            progress("restore", index, len(manifest["actions"]))
             old = relative(action["from"])
             new = relative(action["to"], allow_hold=held)
             if held and not new.startswith(STATE + "/held/"):
@@ -146,7 +147,10 @@ def apply(root, plan):
     with exclusive(root) as state:
         if plan.command == "undo" and undo_plan(root) != plan:
             raise Refuse("History changed. Preview undo again.")
-        verified = [verify(root, m) for m in plan.moves]
+        verified = []
+        for index, move in enumerate(plan.moves):
+            progress("check", index, len(plan.moves))
+            verified.append(verify(root, move))
         if plan.command == "undo":
             journal = state / plan.journal
             final = journal.with_suffix(".undone")
@@ -156,7 +160,8 @@ def apply(root, plan):
         if exists(final):
             raise Refuse("History name already exists.")
         try:
-            for move in verified:
+            for index, move in enumerate(verified):
+                progress("move", index, len(verified))
                 # Recheck retained and staged content immediately before each move.
                 verify(root, move)
                 relocate(root, move)

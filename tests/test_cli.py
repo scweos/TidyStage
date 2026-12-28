@@ -158,10 +158,10 @@ class FileTests(unittest.TestCase):
         self.assertEqual(self.report("rename", "--prefix", "lab_")["changes"], 0)
 
     def test_rename_preserves_folder_and_extension(self):
-        self.put("文档/样本.MD")
+        self.put("文檔/範例.MD")
         r = self.report("rename", "--start", "0", "--pattern", "lab=unit",
                         "--prefix", "lab_", "--suffix", "_a", "--recursive")
-        self.assertEqual(r["moves"][0]["to"], "文档/unit_0000_a.MD")
+        self.assertEqual(r["moves"][0]["to"], "文檔/unit_0000_a.MD")
 
     def test_date_and_replacement(self):
         self.put("old.txt")

@@ -32,24 +32,25 @@ const icons={
 const icon=n=>`<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none">${icons[n]}</svg>`;
 $$('[data-i]').forEach(n=>n.outerHTML=icon(n.dataset.i));
 const dict={
- get:['Get the CLI','获取命令行工具'],base:['Based on','基于原项目'],stage:['Simulate apply &amp; undo','模拟执行与撤回'],
- verify:['Run all 22 checks','复验全部 22 组'],
- skip:['Skip to demo','跳到互动演示'],top:['Overview','概览'],demo:['Live demo','互动演示'],arch:['Architecture','技术架构'],priv:['Privacy','隐私保护'],
- save:['Download HTML','下载 HTML'],topic:['Local file toolkit','本地文件工具'],he:['v0.2.0rc1','候选版 0.2.0rc1'],
- lead:['Preview file cleanup before anything moves. Stage duplicates, sort files and rename them in batches. Undo the latest batch if plans change.','先查看文件整理计划，再决定是否执行。可暂存重复文件、分类归档、批量改名，也能撤回最近一次操作。'],
- try:['Try the demo','体验互动演示'],git:['View source','查看源码'],sheetlabel:['PREVIEW','预览操作'],localio:['LOCAL I/O','本地读写'],
- collapse:['Stack layers','收拢图层'],expand:['Expand layers','展开图层'],
- demoK:['Interactive demo','互动演示'],demoH:['Course handover','课程资料交接'],count:['8 synthetic files','8 个模拟文件'],zip:['Sample ZIP','下载样本 ZIP'],
- story:['An optics lab coordinator inherits eight sample files from email and a learning platform. Which are copies, and which are revisions?','光学实验课交接时，邮箱和教学平台里共有 8 份模拟资料。哪些只是副本，哪些是需要保留的修订版？'],
- dedup:['Deduplicate','内容去重'],organize:['Organize','分类归档'],rename:['Rename','批量改名'],reset:['Reset','重置'],output:['CLI output','命令行输出'],
- dry:['Preview only. No files are changed.','仅预览，不改动任何文件。'],
- how:['The browser processes synthetic files in memory. Check all three commands against recorded Python runs.','浏览器只在内存中处理模拟文件。可一键核对三种命令的 Python 实测记录，或下载样本独立复验。'],
- archK:['Software architecture','技术架构'],archH:['Inside the Python CLI','Python 命令行工具的实现'],
- svg:['Architecture SVG','下载架构图 SVG'],archSub:['Select a module to see the decision it makes and the Python that implements it.','点选模块，查看它负责的判断、实现代码和对应源码行。'],
- stdlib:['Python 3.8+ · Standard library only at runtime','Python 3.8+ · 运行时只依赖标准库'],
- privK:['Privacy & accountability','隐私保护与管理责任'],privH:['Who decides<br>what stays?','哪些文件该保留，<br>由谁决定？'],
- privSub:['An identical syllabus may belong in two course records. A digest can identify a copy. The person responsible for the records decides whether both must stay.','同一份教学大纲可能需要同时保存在两门课的档案中。摘要可以帮助识别副本，是否分别留存，仍由档案负责人判断。'],
- about:['Sources & licenses','源码与许可'],back:['Back to top','回到顶部']
+ desktop:['Desktop app','桌面版示範'],
+ get:['Get the CLI','取得命令列工具'],base:['Based on','原始專案'],stage:['Simulate apply &amp; undo','模擬執行與復原'],
+ verify:['Run all 22 checks','驗證全部 22 組'],
+ skip:['Skip to demo','跳到互動示範'],top:['Overview','概覽'],demo:['Live demo','互動示範'],arch:['Architecture','技術架構'],priv:['Privacy','隱私保護'],
+ save:['Download HTML','下載 HTML'],topic:['Local file toolkit','本機檔案工具'],he:['v0.3.0rc1','候選版 0.3.0rc1'],
+ lead:['Preview file cleanup before anything moves. Stage duplicates, sort files and rename them in batches. Undo the latest batch if plans change.','整理檔案前，先確認每份檔案會移到哪裡。你可以暫存重複的副本、依類型分類、批次重新命名，也能復原上一批操作。'],
+ try:['Try the demo','試用範例'],git:['View source','檢視原始碼'],sheetlabel:['PREVIEW','預覽操作'],localio:['LOCAL I/O','本機讀寫'],
+ collapse:['Stack layers','收合圖層'],expand:['Expand layers','展開圖層'],
+ demoK:['Interactive demo','互動示範'],demoH:['Course handover','課程資料交接'],count:['8 synthetic files','8 份範例檔案'],zip:['Sample ZIP','下載範例 ZIP'],
+ story:['An optics lab coordinator inherits eight sample files from email and a learning platform. Which are copies, and which are revisions?','交接光學實驗課時，助教從電子郵件和教學平臺收到 8 份資料。哪些檔案只是副本？哪些是需要留存的修訂版？'],
+ dedup:['Deduplicate','比對檔案內容'],organize:['Organize','分類整理'],rename:['Rename','批次重新命名'],reset:['Reset','重設'],output:['CLI output','命令列輸出'],
+ dry:['Preview only. No files are changed.','僅預覽，不變更任何檔案。'],
+ how:['The browser processes synthetic files in memory. Check all three commands against recorded Python runs.','瀏覽器只在記憶體中處理範例檔案。你可以一次核對三種指令的 Python 實測紀錄，或下載範例自行驗證。'],
+ archK:['Software architecture','技術架構'],archH:['Inside the Python CLI','Python 命令列工具的運作方式'],
+ svg:['Architecture SVG','下載架構圖 SVG'],archSub:['Select a module to see the decision it makes and the Python that implements it.','點選模組，查看這段程式如何判斷，以及對應的原始碼行號。'],
+ stdlib:['Python 3.8+ · Standard library only at runtime','Python 3.8+ · 執行時只需標準函式庫'],
+ privK:['Privacy & accountability','隱私保護與管理責任'],privH:['Who decides<br>what stays?','哪些檔案該保留，<br>由誰決定？'],
+ privSub:['An identical syllabus may belong in two course records. A digest can identify a copy. The person responsible for the records decides whether both must stay.','兩門課可能共用同一份教學大綱，但各自需要留存紀錄。內容摘要可協助找出副本，是否分別歸檔，仍須由承辦人判斷。'],
+ about:['Sources & licenses','原始碼與授權'],back:['Back to top','回到頁首']
 };
 const T=k=>L(...dict[k]);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -60,7 +61,7 @@ const save=(what,type,name)=>{
 };
 const decode=k=>Uint8Array.from(atob(data[k]),ch=>ch.charCodeAt(0));
 const fileName='TidyStage.html',fileSVG='TidyStage-Architecture.svg';
-$$('[data-save]').forEach(b=>b.onclick=()=>save(rawPage.replace(/<html lang="[^"]+">/,'<html lang="'+(zh?'zh-Hans':'en')+'">'),'text/html;charset=utf-8',fileName));
+$$('[data-save]').forEach(b=>b.onclick=()=>save(rawPage.replace(/<html lang="[^"]+">/,'<html lang="'+(zh?'zh-TW':'en')+'">'),'text/html;charset=utf-8',fileName));
 $('#svg').onclick=()=>save(data.diagram,'image/svg+xml;charset=utf-8',fileSVG);
 $('#samples').onclick=()=>save(decode(edited?'zip1':'zip0'),'application/zip','Optics-Handover-'+(edited?'205':'204')+'.zip');
 const navToggle=on=>{$('#bar').classList.toggle('opened',on);$('#burger').setAttribute('aria-expanded',on)};
@@ -157,20 +158,20 @@ async function evaluateSample(cfg=active()){
  return {key,m,rows,ok,full,groups,saved,hashCount,log};
 }
 function labels(){return {
- keep:L('Keep','保留'),dup:L('Copy','副本'),other:L('Distinct','内容不同'),size:L('Unique size','大小唯一'),
- review:L('Review','需复核'),suffix:L('Suffix','已避让'),ready:L('Preview','预览'),stay:L('In place','保持原位')}}
+ keep:L('Keep','保留'),dup:L('Copy','副本'),other:L('Distinct','內容不同'),size:L('Unique size','大小不同'),
+ review:L('Review','需複核'),suffix:L('Suffix','同名已處理'),ready:L('Preview','預覽'),stay:L('In place','保持原位')}}
 function stat(n,label){return `<div><strong>${n}</strong><span>${label}</span></div>`}
 function renderControls(){
  const opts=(a,v)=>a.map(k=>`<option ${k===v?'selected':''}>${k}</option>`).join('');
- const right=mode==='r'?`<label>${L('Prefix','前缀')}<select id="prefix">${opts(['lab_','optics_','unit_'],prefix)}</select></label><label>${L('Start at','起始编号')}<select id="start">${opts([1,10,100],start)}</select></label>`:'';
- $('#controls').innerHTML=mode==='d'?'':`<label class="switch"><input type="checkbox" id="rec" ${rec[mode]?'checked':''}><span></span>${L('Include subfolders','包含子目录')}</label>${right}`;
+ const right=mode==='r'?`<label>${L('Prefix','前綴')}<select id="prefix">${opts(['lab_','optics_','unit_'],prefix)}</select></label><label>${L('Start at','起始編號')}<select id="start">${opts([1,10,100],start)}</select></label>`:'';
+ $('#controls').innerHTML=mode==='d'?'':`<label class="switch"><input type="checkbox" id="rec" ${rec[mode]?'checked':''}><span></span>${L('Include subfolders','包含子資料夾')}</label>${right}`;
  if($('#rec'))$('#rec').onchange=e=>{rec[mode]=e.target.checked;run('rec')};
  if($('#prefix'))$('#prefix').onchange=e=>{prefix=e.target.value;run('prefix')};
  if($('#start'))$('#start').onchange=e=>{start=Number(e.target.value);run('start')};
 }
 function renderTable(){
  const d=mode==='d',r=mode==='r',rows=state.rows;
- const top=d?[L('File','文件'),L('Size','字节数'),'SHA-256',L('Finding','判断')]:[L('Current path','原路径'),L('Proposed path','预览路径'),L('Check','检查')];
+ const top=d?[L('File','檔案'),L('Size','位元組數'),'SHA-256',L('Finding','判斷')]:[L('Current path','原路徑'),L('Proposed path','預覽路徑'),L('Check','檢查')];
  const badge=labels();
  $('#table').innerHTML=`<table class="${d?'dedup':'plans'}"><thead><tr>${top.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((f,i)=>`<tr data-idx="${i}" class="${selected===f.p?'chosen':''}"><td><button type="button" data-select="${i}" aria-pressed="${selected===f.p}" aria-controls="detail">${fileIcon(f.p)}<span>${f.p.replaceAll('/','/<wbr>')}</span></button></td>${d?`<td>${f.bytes.length} B</td><td class="mono">${f.digest?f.digest.slice(0,8)+'…':'—'}</td>`:`<td class="dest">${f.dest.replaceAll('/','/<wbr>')}</td>`}<td><span class="badge ${f.code}">${badge[f.code]}</span></td></tr>`).join('')}</tbody></table>`;
  $$('#table tr[data-idx]').forEach(tr=>tr.onclick=()=>{
@@ -179,52 +180,52 @@ function renderTable(){
   inspect();announce();
   if(matchMedia('(max-width: 850px)').matches&&$('#detail').getBoundingClientRect().top>innerHeight*.69)$('#detail').scrollIntoView({block:'start'});
  });
- $('#stats').innerHTML=stat(rows.length,L('Files','文件'))+(d?
-  stat(state.hashCount,state.full?L('Hashed','已算摘要'):L('References','参考摘要'))+stat(state.groups.length,L(state.groups.length===1?'Match group':'Match groups','重复组'))+stat(state.saved+' B',L('Copy size','副本字节')):
-  r?stat(start,L('First number','起始编号'))+stat(start+rows.length-1,L('Last number','末尾编号'))+stat(new Set(rows.map(f=>prefixPath(f.p))).size,L('Folders','目录')):
-  stat(new Set(rows.map(f=>prefixPath(f.dest))).size,L('Target folders','目标目录'))+stat(rows.filter(f=>f.dest!==f.planned).length,L('Suffixed','加后缀'))+stat(rows.filter(f=>f.dest!==f.p).length,L('Moves','移动数')));
+ $('#stats').innerHTML=stat(rows.length,L('Files','檔案'))+(d?
+  stat(state.hashCount,state.full?L('Hashed','已計算摘要'):L('References','參考摘要'))+stat(state.groups.length,L(state.groups.length===1?'Match group':'Match groups','重複群組'))+stat(state.saved+' B',L('Copy size','副本總大小')):
+  r?stat(start,L('First number','起始編號'))+stat(start+rows.length-1,L('Last number','結束編號'))+stat(new Set(rows.map(f=>prefixPath(f.p))).size,L('Folders','資料夾')):
+  stat(new Set(rows.map(f=>prefixPath(f.dest))).size,L('Target folders','目標資料夾'))+stat(rows.filter(f=>f.dest!==f.planned).length,L('Suffixed','加上後綴'))+stat(rows.filter(f=>f.dest!==f.p).length,L('Moves','移動數')));
 }
 function verdict(f){
- if(f.p===email)return edited?L('One byte changed, and both files still have 26 bytes. The duplicate count drops from two groups to one.','教室号从 204 变成 205，文件仍为 26 字节。摘要不同，重复组从 2 组减为 1 组。'):L('This attachment matches agenda.txt despite its different name. Change the room number to test the match.','邮件附件和 agenda.txt 名称不同，内容却完全相同。试着改动教室号，看看判断如何变化。');
- if(f.p===lms)return L('The learning platform lists Room 206. The name and size match agenda.txt, but the contents differ. Keep both versions for review.','教学平台写的是 206 室。文件名、大小都与根目录的 agenda.txt 相同，内容却有差异。应保留两个版本供核对。');
- if(f.code==='size')return L('No other sample has this byte length. The first pass excludes it before any content hashing.','这份样本的字节数独一无二。第一轮已将它排除，无须计算内容摘要。');
- if(f.code==='keep')return L('The first path in lexical order is marked KEEP. That rule makes the choice repeatable. It says nothing about which version was approved.','同组路径按字典序排列，首项标作 KEEP。这条规则可以复现，但无法判断哪一份经过审批。');
- if(f.code==='dup')return L('The v2 label suggests a revision, yet the bytes match rubric.csv. Check the record context before removing either file.','文件名带有 v2，字节却与 rubric.csv 相同。处理前仍要核对两份材料各自的归档用途。');
- return L('The same byte length makes these files candidates. Different SHA-256 digests keep them out of a duplicate group.','字节数相同，只说明这几份文件需要继续比对。摘要不同，不能归为同一组副本。');
+ if(f.p===email)return edited?L('One byte changed, and both files still have 26 bytes. The duplicate count drops from two groups to one.','教室編號從 204 變成 205，檔案仍為 26 位元組。摘要不同，重複群組從 2 組減為 1 組。'):L('This attachment matches agenda.txt despite its different name. Change the room number to test the match.','郵件附件和 agenda.txt 名稱不同，內容卻完全相同。試著變更教室編號，看看判斷如何變化。');
+ if(f.p===lms)return L('The learning platform lists Room 206. The name and size match agenda.txt, but the contents differ. Keep both versions for review.','教學平臺寫的是 206 室。檔名、大小都與根目錄的 agenda.txt 相同，內容卻有差異。應保留兩個版本供核對。');
+ if(f.code==='size')return L('No other sample has this byte length. The first pass excludes it before any content hashing.','其他檔案的大小都不一樣。第一輪比對就能排除這份檔案，不必計算摘要。');
+ if(f.code==='keep')return L('The first path in lexical order is marked KEEP. That rule makes the choice repeatable. It says nothing about which version was approved.','程式按路徑排序，將第一份標示為 KEEP。這個順序可以重現，但無法判斷哪份文件已經核定。');
+ if(f.code==='dup')return L('The v2 label suggests a revision, yet the bytes match rubric.csv. Check the record context before removing either file.','檔名多了 v2，內容卻和 rubric.csv 完全相同。整理前請先確認這兩份檔案各自的歸檔用途。');
+ return L('The same byte length makes these files candidates. Different SHA-256 digests keep them out of a duplicate group.','檔案大小相同，還要再比對內容。這幾份檔案的摘要不同，應分開保留。');
 }
 function fingerprint(f){
  const pair=state.rows.find(x=>x.p===(f.p===original?email:f.p===email||f.p===lms?original:f.p==='rubric.csv'?'rubric_v2.csv':'rubric.csv'));
  if(!pair?.digest||!f.digest)return '';
  const same=pair.digest===f.digest;
  const rows=[pair,f].map(r=>`<div class="barcodeRow"><span>${r.p}</span><span class="barcode" aria-hidden="true">${r.digest.match(/../g).map(x=>`<i style="opacity:${(.12+parseInt(x,16)/255*.88).toFixed(3)}"></i>`).join('')}</span></div>`).join('');
- return `<div class="prints" role="img" aria-label="${pair.p} / ${f.p} · ${same?L('Equal SHA-256 digests','SHA-256 摘要相同'):L('Different SHA-256 digests','SHA-256 摘要不同')}"><div class="printlabel"><span>${L('One block per digest byte','每格对应一个摘要字节')}</span><b class="${same?'':'different'}">${same?L('Identical','摘要相同'):L('Different','摘要不同')}</b></div>${rows}</div>`;
+ return `<div class="prints" role="img" aria-label="${pair.p} / ${f.p} · ${same?L('Equal SHA-256 digests','SHA-256 摘要相同'):L('Different SHA-256 digests','SHA-256 摘要不同')}"><div class="printlabel"><span>${L('One block per digest byte','每格對應一個摘要位元組')}</span><b class="${same?'':'different'}">${same?L('Identical','摘要相同'):L('Different','摘要不同')}</b></div>${rows}</div>`;
 }
 function inspect(){
  const f=state.rows.find(q=>q.p===selected);
- let html=`<div class="detail-head"><span class="mini">${L('File inspector','文件核验')}</span><span class="mono">${f.bytes.length} B</span></div><h3>${fileIcon(f.p)}${f.p}</h3>`;
+ let html=`<div class="detail-head"><span class="mini">${L('File inspector','檔案驗證')}</span><span class="mono">${f.bytes.length} B</span></div><h3>${fileIcon(f.p)}${f.p}</h3>`;
  if(mode==='d'){
   const sample=esc(f.value.trimEnd()).replace(/Room 20(\d)/,'Room 20<mark>$1</mark>');
   html+=`<pre class="sample">${sample}</pre><p>${verdict(f)}</p>`;
   if(f.digest){
-   html+=fingerprint(f)+`<div class="digest"><div><b>SHA-256</b><button class="plain" id="copyhash">${icon('copy')}${L('Copy hash','复制摘要')}</button></div><code id="fullhash">${f.digest}</code></div>`;
-  }else html+=`<div class="skiphash">${icon('info')}${L('No digest computed','未计算摘要')}</div>`;
-  html+=`<button class="btn experiment" id="mutate">${icon(edited?'reset':'swap')}${edited?L('Restore one byte','还原 1 个字节'):L('Change one byte','改动 1 个字节')}<span class="mono">${edited?'205 → 204':'204 → 205'}</span></button><div class="caption">email/welcome.txt · UTF-8 · LF</div>`;
+   html+=fingerprint(f)+`<div class="digest"><div><b>SHA-256</b><button class="plain" id="copyhash">${icon('copy')}${L('Copy hash','複製摘要')}</button></div><code id="fullhash">${f.digest}</code></div>`;
+  }else html+=`<div class="skiphash">${icon('info')}${L('No digest computed','未計算摘要')}</div>`;
+  html+=`<button class="btn experiment" id="mutate">${icon(edited?'reset':'swap')}${edited?L('Restore one byte','還原 1 個位元組'):L('Change one byte','變更 1 個位元組')}<span class="mono">${edited?'205 → 204':'204 → 205'}</span></button><div class="caption">email/welcome.txt · UTF-8 · LF</div>`;
  }else{
   let reason='';
   if(mode==='o'){
-   reason=f.dest===f.p?L('Already in the correct folder. This file stays in place.','文件已在对应目录，保持原位。'):
-    f.dest!==f.planned?L('A file or earlier move already uses that name. The preview reserves each destination before choosing the next suffix.','已有文件或本批次的另一项移动占用目标名。预览会逐个预留路径，再给后续同名文件加数字后缀。'):
-    !ext(f.p)?L('With no extension to use as a folder name, README goes to no_extension.','README 没有扩展名，统一归入 no_extension 目录。'):
-    L('Only the folder name is lowercased. The original filename keeps its spelling and extension.','只将扩展名转成小写用作目录名。文件名和原扩展名保持不变。');
-  }else reason=L('Files are sorted by their full paths. A sequence number, padded to at least four digits, replaces the stem. Each file stays in its existing folder.','按完整路径排序后，用前缀与至少四位的补零序号生成文件主名。文件保留在原目录，最后一个扩展名不变。');
+   reason=f.dest===f.p?L('Already in the correct folder. This file stays in place.','檔案已在對應資料夾，保持原位。'):
+    f.dest!==f.planned?L('A file or earlier move already uses that name. The preview reserves each destination before choosing the next suffix.','這個位置已有同名檔案，或本批作業已預留該路徑。程式會在檔名後面加上序號，避免覆寫。'):
+    !ext(f.p)?L('With no extension to use as a folder name, README goes to no_extension.','README 沒有副檔名，歸到 no_extension 資料夾。'):
+    L('Only the folder name is lowercased. The original filename keeps its spelling and extension.','程式以小寫的副檔名建立資料夾，原本的檔名和副檔名都會保留。');
+  }else reason=L('Files are sorted by their full paths. A sequence number, padded to at least four digits, replaces the stem. Each file stays in its existing folder.','程式依完整路徑排序，再用前綴和至少四位數的流水號組成主檔名。原本的資料夾和最後一個副檔名都會保留。');
   html+=`<div class="pathpair"><code>${f.p}</code>${icon('arr')}<code>${f.dest}</code></div><p>${reason}</p>`;
-  html+=`<div class="tip ${''}">${icon('info')}<span>${mode==='o'?(rec.o?L('Compare all three agenda.txt rows. The existing file stays put. The other two get distinct names.','对照三份 agenda.txt。原位置上的文件不动，另两份各有一个新文件名。'):L('Include subfolders to see what happens when several files share a name.','打开“包含子目录”，观察多份同名文件的目标路径。')):L('The tool also supports a date, suffix and string replacement on the new stem.','原程序还支持日期、后缀及对新文件主名的字符串替换。')}</span></div>`;
+  html+=`<div class="tip ${''}">${icon('info')}<span>${mode==='o'?(rec.o?L('Compare all three agenda.txt rows. The existing file stays put. The other two get distinct names.','比對三份 agenda.txt。原位置上的檔案不動，另兩份各有一個新檔名。'):L('Include subfolders to see what happens when several files share a name.','開啟「包含子資料夾」，觀察多份同名檔案的目標路徑。')):L('The tool also supports a date, suffix and string replacement on the new stem.','命令列也支援加上日期、後綴，或取代主檔名中的字串。')}</span></div>`;
  }
  $('#detail').innerHTML=html;
  if($('#mutate'))$('#mutate').onclick=()=>{edited=!edited;selected=email;run('mutate')};
  if($('#copyhash'))$('#copyhash').onclick=async()=>{
-  try{await navigator.clipboard.writeText(f.digest);notify(L('Digest copied','摘要已复制'))}
-  catch{const s=window.getSelection(),r=document.createRange();r.selectNodeContents($('#fullhash'));s.removeAllRanges();s.addRange(r);notify(L('Digest selected. Use Copy.','已选中摘要，请复制。'))}
+  try{await navigator.clipboard.writeText(f.digest);notify(L('Digest copied','摘要已複製'))}
+  catch{const s=window.getSelection(),r=document.createRange();r.selectNodeContents($('#fullhash'));s.removeAllRanges();s.addRange(r);notify(L('Digest selected. Use Copy.','已選取摘要，請複製。'))}
  };
 }
 
@@ -243,9 +244,9 @@ async function run(focusId){
  $('#command').innerHTML=command().split(' ').map(x=>'<span>'+esc(x)+'</span>').join(' ');
  renderControls();renderTable();inspect();
  const ok=state.full&&state.ok;
- $('#proof').innerHTML=icon(ok?'check':'info')+(ok?L('Matches Python output','与 Python 实测一致'):state.full?L('Output differs · inspect','输出不同，请核对'):L('Web Crypto unavailable · reference only','Web Crypto 不可用 · 仅展示预存摘要'))+icon('chev');
+ $('#proof').innerHTML=icon(ok?'check':'info')+(ok?L('Matches Python output','與 Python 實測一致'):state.full?L('Output differs · inspect','輸出不同，請核對'):L('Web Crypto unavailable · reference only','Web Crypto 無法使用 · 僅顯示預先儲存的摘要'))+icon('chev');
  $('#proof').classList.toggle('warn',!ok);
- $('#samples').setAttribute('aria-label',T('zip')+' · '+L('Room ','教室号 ')+(edited?'205':'204'));
+ $('#samples').setAttribute('aria-label',T('zip')+' · '+L('Room ','教室編號 ')+(edited?'205':'204'));
  $('#work').setAttribute('aria-busy','false');
  if(focusId&&$('#'+focusId))$('#'+focusId).focus({preventScroll:true});
  announce();spy();
@@ -259,14 +260,14 @@ $$('[data-mode]').forEach((btn,i,arr)=>{
  };
 });
 $('#reset').onclick=()=>{
- rec={o:false,r:false};edited=false;prefix='lab_';start=1;setMode('d');notify(L('Original samples and settings restored','已恢复初始样本和设置'));
+ rec={o:false,r:false};edited=false;prefix='lab_';start=1;setMode('d');notify(L('Original samples and settings restored','已還原原始範例和設定'));
 };
 function showLog(){
- const help=mode==='d'?L('The browser groups equal-size files and uses Web Crypto for SHA-256. It checks byte counts and full digests against Python hashlib, then checks groups, KEEP paths and duplicate bytes against the CLI.','浏览器按大小分组，以 Web Crypto 计算 SHA-256。字节数和完整摘要与 Python hashlib 对照，重复组、保留路径和副本字节数与命令行结果对照。'):
- mode==='o'?L('The comparison checks every source and destination, independent of traversal order. A file already in the correct folder stays in place.','逐项核对源路径与目标路径，不依赖遍历顺序。已归档的文件保持原位。'):
- L('The comparison checks every ordered source and destination path.','按顺序逐一核对原路径与目标路径。');
- const records=L('Recorded with Python ','实测环境为 Python ')+data.python+L(' on eight synthetic files. The local plan ID is omitted.','，样本共 8 份。记录省略本机计划编号。');
- dialog(L('Python dry run','Python 实测预览'),`<p>${records}</p><div class="logmeta"><code>${data.version}</code> · ${mode==='d'?L('Email room ','邮件教室号 ')+(edited?'205':'204'):L('Paths only. Changing the room leaves this plan unchanged.','只涉及路径，修改教室号不影响计划。')}</div><pre class="terminal" lang="en"><span>$ ${esc(command())}</span>\n\n${esc(state.log.trimEnd())}</pre><p>${state.full?help:L('Web Crypto is unavailable in this viewer. Digests come from the Python reference. Open the downloaded HTML in a current browser to recompute them.','当前查看器无法使用 Web Crypto。此处显示 Python 参考摘要，请用现代浏览器打开下载的 HTML 重新计算。')}</p><button id="zipagain" class="btn small subtle">${icon('download')}${T('zip')}</button>`);
+ const help=mode==='d'?L('The browser groups equal-size files and uses Web Crypto for SHA-256. It checks byte counts and full digests against Python hashlib, then checks groups, KEEP paths and duplicate bytes against the CLI.','瀏覽器按大小分組，以 Web Crypto 計算 SHA-256。位元組數和完整摘要與 Python hashlib 比對，重複群組、保留路徑和副本位元組數與命令列結果比對。'):
+ mode==='o'?L('The comparison checks every source and destination, independent of traversal order. A file already in the correct folder stays in place.','逐項核對原路徑與目標路徑，不依賴走訪順序。已歸檔的檔案保持原位。'):
+ L('The comparison checks every ordered source and destination path.','按順序逐一核對原路徑與目標路徑。');
+ const records=L('Recorded with Python ','實測環境為 Python ')+data.python+L(' on eight synthetic files. The local plan ID is omitted.','，範例共 8 份。紀錄省略本機作業編號。');
+ dialog(L('Python dry run','Python 實測預覽'),`<p>${records}</p><div class="logmeta"><code>${data.version}</code> · ${mode==='d'?L('Email room ','郵件教室編號 ')+(edited?'205':'204'):L('Paths only. Changing the room leaves this plan unchanged.','只涉及路徑，修改教室編號不影響作業。')}</div><pre class="terminal" lang="en"><span>$ ${esc(command())}</span>\n\n${esc(state.log.trimEnd())}</pre><p>${state.full?help:L('Web Crypto is unavailable in this viewer. Digests come from the Python reference. Open the downloaded HTML in a current browser to recompute them.','目前檢視器無法使用 Web Crypto。此處顯示 Python 參考摘要，請用現代瀏覽器開啟下載的 HTML 重新計算。')}</p><button id="zipagain" class="btn small subtle">${icon('download')}${T('zip')}</button>`);
  $('#zipagain').onclick=()=>$('#samples').click();
 }
 $('#log').onclick=showLog;$('#proof').onclick=showLog;
@@ -285,19 +286,19 @@ async function verifyAll(){
    return {key:s.key,command:command(cfg),email_room:s.m==='d'&&cfg.edit?205:204,result:s.full?(s.ok?'match':'mismatch'):'reference_only',preview:actual,python_stdout:s.log};
   }));
   const good=results.filter(r=>r.result==='match').length,limited=results.some(r=>r.result==='reference_only');
-  const tests=[['d','dedup',L('Original files and one changed byte','原始样本与单字节改动')],['o','organize',L('Top level and subfolders','顶层目录与递归归档')],['r','rename',L('3 prefixes × 3 start values × 2 scopes','3 种前缀 × 3 个起始编号 × 2 种扫描范围')]];
+  const tests=[['d','dedup',L('Original files and one changed byte','原始範例與單一位元組變更')],['o','organize',L('Top level and subfolders','最上層與遞迴歸檔')],['r','rename',L('3 prefixes × 3 start values × 2 scopes','3 種前綴 × 3 個起始編號 × 2 種掃描範圍')]];
   const content=tests.map(([k,key,sub])=>{
    const records=results.filter(r=>r.key.startsWith(k));
    const matched=records.filter(r=>r.result==='match').length;
    return `<section class="rungroup"><h4>${T(key)}<span>${matched} / ${records.length}</span></h4><div class="runhelp">${sub}</div>${records.map(r=>{
-    const desc=k==='d'?L('Room ','教室号 ')+r.email_room:k==='o'?(r.key==='o1'?L('Recursive','包含子目录'):L('Top level','仅顶层目录')):r.command.replace('tidystage rename ./handover ','').replace(' --json','');
-    return `<details><summary>${icon(r.result==='match'?'check':'info')}<span>${esc(desc)}</span><em>${r.result==='match'?L('Match','一致'):r.result==='reference_only'?L('Reference only','仅参考'):L('Mismatch','有差异')}</em>${icon('plus')}</summary><pre class="terminal" lang="en"><span>$ ${esc(r.command)}</span>\n\n${esc(r.python_stdout.trimEnd())}</pre></details>`;
+    const desc=k==='d'?L('Room ','教室編號 ')+r.email_room:k==='o'?(r.key==='o1'?L('Recursive','包含子資料夾'):L('Top level','僅最上層')):r.command.replace('tidystage rename ./handover ','').replace(' --json','');
+    return `<details><summary>${icon(r.result==='match'?'check':'info')}<span>${esc(desc)}</span><em>${r.result==='match'?L('Match','一致'):r.result==='reference_only'?L('Reference only','僅參考'):L('Mismatch','有差異')}</em>${icon('plus')}</summary><pre class="terminal" lang="en"><span>$ ${esc(r.command)}</span>\n\n${esc(r.python_stdout.trimEnd())}</pre></details>`;
    }).join('')}</section>`;
   }).join('');
-  const caption=L('Browser previews are checked against recorded Python '+data.python+' runs of TidyStage '+data.version+'. Expand a row for the recorded output. The JSON report includes both sides of each comparison.','将浏览器现场生成的预览与 TidyStage '+data.version+' 在 Python '+data.python+' 下的实测记录进行核对。展开任意一项可查看原始输出，JSON 报告包含每项的两份结果。');
-  const limit=limited?`<p>${L('Web Crypto is unavailable. The two digest checks are excluded from the match count.','Web Crypto 不可用，两项摘要测试未计入通过数。')}</p>`:'';
-  const scope=L('Deduplication checks sizes, SHA-256 digests, duplicate groups, keep paths and byte totals. Organization checks path pairs. Renaming checks the ordered filenames printed by the CLI.','去重核对字节数、SHA-256、重复分组、保留路径和可释放字节总数。归档核对源路径和目标路径。重命名按顺序核对命令行输出的文件名。');
-  dialog(L('Verification report','核验报告'),`<div class="runtop"><div><strong>${good} / ${results.length}</strong><span>${L('Previews matched','预览结果一致')}</span></div><button id="json" class="btn small subtle">${icon('download')}${L('Save JSON','下载 JSON')}</button></div><p>${caption}</p>${limit}<p>${scope}</p>${content}`);
+  const caption=L('Browser previews are checked against recorded Python '+data.python+' runs of TidyStage '+data.version+'. Expand a row for the recorded output. The JSON report includes both sides of each comparison.','將瀏覽器現場產生的預覽與 TidyStage '+data.version+' 在 Python '+data.python+' 下的實測紀錄進行核對。展開任意一項可查看原始輸出，JSON 報告包含每項的兩份結果。');
+  const limit=limited?`<p>${L('Web Crypto is unavailable. The two digest checks are excluded from the match count.','Web Crypto 無法使用，兩項摘要測試未計入通過項目。')}</p>`:'';
+  const scope=L('Deduplication checks sizes, SHA-256 digests, duplicate groups, keep paths and byte totals. Organization checks path pairs. Renaming checks the ordered filenames printed by the CLI.','重複檔案檢查會核對位元組數、SHA-256、重複分組、保留路徑和副本總大小。歸檔核對原路徑和目標路徑。重新命名按順序核對命令列輸出的檔名。');
+  dialog(L('Verification report','驗證報告'),`<div class="runtop"><div><strong>${good} / ${results.length}</strong><span>${L('Previews matched','預覽結果相符')}</span></div><button id="json" class="btn small subtle">${icon('download')}${L('Save JSON','下載 JSON')}</button></div><p>${caption}</p>${limit}<p>${scope}</p>${content}`);
   $('#json').onclick=()=>save(JSON.stringify({
     base_project:repo,base_commit:data.sha,version:data.version,python_version:data.python,
     context:'In-memory synthetic files. Plan IDs omitted. Browser results checked against captured Python previews. Duplicate hashes are compared with hashlib references. Rename comparisons use the ordered paths printed by the CLI. Unchanged files are omitted from CLI moves.',
@@ -305,19 +306,19 @@ async function verifyAll(){
     matches:good,total:results.length,checks:results
    },null,2),'application/json','TidyStage-verification.json');
  }catch(error){
-  dialog(L('Verification unavailable','无法核验'),esc(error.message));
+  dialog(L('Verification unavailable','無法驗證'),esc(error.message));
  }finally{button.disabled=false;button.removeAttribute('aria-busy')}
 }
 $('#verify').onclick=verifyAll;
 
 let picked='dedup';
 function nodes(){return {
- cli:['terminal',L('Command routing','命令分派'),L('Parse once, dispatch once','解析参数，分派命令'),L('The entry point resolves the directory and calls one command. Deduplication includes subfolders by default. Moving and renaming require an explicit recursive option.','入口统一解析目录和参数，按选择调用一个子命令。去重默认递归，归档和重命名需显式开启递归。'),59,68],
- dedup:['duplicate',L('Content matching','内容去重'),L('Size first, then SHA-256','先按大小筛选，再算 SHA-256'),L('The size check rules out three of the eight samples. Python reads the remaining five in 1 MiB chunks, groups equal SHA-256 digests and keeps the first path in lexical order.','本例中，按大小筛选先排除了 8 份样本中的 3 份。Python 对其余 5 份按 1 MiB 分块读取并计算 SHA-256。每组相同摘要的文件按路径字典序保留第一份。'),15,21],
- organize:['folder',L('Extension folders','扩展名归档'),L('A folder for each extension','每个扩展名对应一个目录'),L('A lowercase extension becomes the folder name. Recursive mode flattens the directory tree, so a preview is the place to check for lost folder context.','以小写扩展名作为目录名。递归模式会合并原有层级，预览时要确认目录承载的课程或学期信息能否保留。'),8,14],
- rename:['edit',L('Batch naming','批量改名'),L('Predictable sequences','按固定顺序生成编号'),L('Sorting paths fixes the order. The new stem uses a prefix, padded number and suffix. An optional date and replacement are applied before the last extension is restored.','按路径排序后，由前缀、补零序号和后缀生成主名。可再加日期并对新主名做字符串替换，最后拼回末尾扩展名。'),16,25],
- utils:['code',L('Shared planning','共用规划'),L('Reserve each target once','预先分配目标路径'),L('The planner considers existing files and earlier moves. The next file gets a distinct destination even during a preview.','规划时同时检查已有文件与本轮计划。即使是同批预览，后来的同名文件也会分配到不同的路径。'),139,150],
- journal:['reset',L('Apply and undo','执行与撤回'),L('Verify before moving','移动前核验'),L('A journal is written before moving files. Undo checks identity, content and path availability. Each batch needs a quiet local directory and a backup.','执行前先写本地记录。撤回时检查文件身份、内容和路径占用情况。请使用无其他进程写入的本机目录，并另留备份。'),116,124]
+ cli:['terminal',L('Command routing','指令分派'),L('Parse once, dispatch once','解析參數，分派指令'),L('The entry point resolves the directory and calls one command. Deduplication includes subfolders by default. Moving and renaming require an explicit recursive option.','程式先讀取路徑與參數，再呼叫指定的功能。尋找重複檔案時預設會檢查子資料夾，分類和重新命名則要另外勾選。'),59,68],
+ dedup:['duplicate',L('Content matching','比對檔案內容'),L('Size first, then SHA-256','先按大小篩選，再算 SHA-256'),L('The size check rules out three of the eight samples. Python reads the remaining five in 1 MiB chunks, groups equal SHA-256 digests and keeps the first path in lexical order.','8 份範例中有 3 份的大小各不相同，第一輪就能排除。Python 將其餘 5 份檔案分段讀取，每次讀取 1 MiB 並計算 SHA-256。摘要相同時，預設保留依路徑排序後的第一份。'),14,22],
+ organize:['folder',L('Extension folders','依副檔名分類'),L('A folder for each extension','每個副檔名對應一個資料夾'),L('A lowercase extension becomes the folder name. Recursive mode flattens the directory tree, so a preview is the place to check for lost folder context.','程式以小寫的副檔名建立資料夾。納入子資料夾後，原本分開的檔案會放在一起，請先確認是否仍能辨識課程與學期。'),8,14],
+ rename:['edit',L('Batch naming','批次重新命名'),L('Predictable sequences','按固定順序編號'),L('Sorting paths fixes the order. The new stem uses a prefix, padded number and suffix. An optional date and replacement are applied before the last extension is restored.','程式依路徑排序，用前綴、流水號和後綴組成主檔名，再接回原本的副檔名。命令列另支援加上日期與取代主檔名中的字串。'),16,24],
+ utils:['code',L('Shared planning','目的地檢查'),L('Reserve each target once','預先分配目標路徑'),L('The planner considers existing files and earlier moves. The next file gets a distinct destination even during a preview.','程式會同時檢查現有檔案和本批已預留的路徑。兩份同名檔案要移到同一個資料夾時，預覽就會顯示各自的新檔名。'),162,173],
+ journal:['reset',L('Apply and undo','執行與復原'),L('Verify before moving','移動前驗證'),L('A journal is written before moving files. Undo checks identity, content and path availability. Each batch needs a quiet local directory and a backup.','移動前先寫入操作紀錄。復原前再核對檔案識別碼、內容與原路徑。請另外備份，並暫停其他程式的寫入作業。'),117,125]
 }}
 function branch(name,label,small=false){
  const [glyph,subtitle]=nodes()[name];
@@ -343,61 +344,69 @@ function excerpt(name,start,end,full=false){
 function showCode(){
  const [glyph,name,title,desc,a,b]=nodes()[picked];
  $$('[data-node]').forEach(n=>n.setAttribute('aria-pressed',n.dataset.node===picked));
- $('#codepanel').innerHTML=`<div class="source-head"><span class="mini">${picked}.py · L${a}–${b}</span><span class="mini">0.2.0rc1</span></div><h3>${title}</h3><p>${desc}</p>${excerpt(picked,a,b)}<button id="openpy" class="plain">${icon('code')}${L('Read full module','阅读完整模块')}${icon('chev')}</button>`;
+ $('#codepanel').innerHTML=`<div class="source-head"><span class="mini">${picked}.py · L${a}–${b}</span><span class="mini">0.3.0rc1</span></div><h3>${title}</h3><p>${desc}</p>${excerpt(picked,a,b)}<button id="openpy" class="plain">${icon('code')}${L('Read full module','閱讀完整模組')}${icon('chev')}</button>`;
  $('#openpy').onclick=()=>{
-  dialog(picked+'.py  /  0.2.0rc1',`<p>${L('Python source included offline.','本地内嵌的 Python 源码。')} </p>${excerpt(picked,1,undefined,true)}`);
+  dialog(picked+'.py  /  0.3.0rc1',`<p>${L('Python source included offline.','本機內嵌的 Python 原始碼。')} </p>${excerpt(picked,1,undefined,true)}`);
  };
 }
 function cases(){
  const items=[
- [L('Academic administration','教务与档案交接'),L('Before handing over an assessment folder, compare the approved rubric with its “v2” copy. If both records serve different purposes, keep both paths. Keep the approval record alongside the final rubric.','交接考核材料时，可先比对已审批的评分标准与标为“v2”的文件。如果两者分属不同归档环节，即使内容相同也应按要求分别保留，并将审批记录与定稿一并交接。')],
- [L('Learning technology','教学平台与资源迁移'),L('When moving a course between learning platforms, compare exported files with emailed revisions. Check filenames against links in the course before renaming. Flattening folders can erase the distinction between terms.','迁移课程时，可先比对平台导出资料和邮件修订稿，再核对课件链接是否引用原文件名。递归归档会合并目录，原来依靠目录区分的学期信息可能随之丢失。')],
- [L('Local processing and privacy','本地处理与隐私'),L('The Python modules operate on local files and print paths to the terminal. Keep those logs private. SHA-256 compares content and does not encrypt it. This demo uses only synthetic data, reads no user files and makes no background requests. GitHub links open externally.','Python 模块在本机处理文件，会把路径打印到终端，日志也需妥善保管。SHA-256 用于内容比对，不能加密资料。演示只处理模拟数据，不读取个人文件，不发起后台请求。主动点击 GitHub 链接才会访问外部网站。')],
- [L('What changes on disk?','实际执行与限制'),L('Preview is the default. With <code>--apply</code>, duplicate files move to <code>.tidystage/held</code> inside the same directory tree. This frees no disk space. The journal contains paths and hashes. Keep it private. Use <code>--summary</code> to share counts only. A changed file or occupied original path blocks undo. Keep a separate backup.','默认只预览。加 <code>--apply</code> 后，重复文件会移动到当前目录的 <code>.tidystage/held</code>，不释放磁盘空间。日志含路径和摘要，请妥善保管。可用 <code>--summary</code> 仅分享统计。内容改变或原路径被占用时，撤回操作会停止。请另留备份。')]
+ [L('Academic administration','教務與檔案交接'),L('Before handing over an assessment folder, compare the approved rubric with its 「v2」 copy. If both records serve different purposes, keep both paths. Keep the approval record alongside the final rubric.','交接課程評量資料時，可先比對已核定的評分標準與標示為「v2」的檔案。若分屬不同的歸檔程序，即使內容相同，仍須依規定分別留存，並將核定紀錄與定稿一併交接。')],
+ [L('Learning technology','教學平臺與資源遷移'),L('When moving a course between learning platforms, compare exported files with emailed revisions. Check filenames against links in the course before renaming. Flattening folders can erase the distinction between terms.','搬移課程時，可先比對教學平臺匯出的檔案與電子郵件中的修訂稿，再確認教材連結是否沿用原檔名。合併資料夾後，可能無法再從路徑辨別學期。')],
+ [L('Local processing and privacy','本機處理與隱私'),L('The Python modules operate on local files and print paths to the terminal. Keep those logs private. SHA-256 compares content and does not encrypt it. This demo uses only synthetic data, reads no user files and makes no background requests. GitHub links open externally.','Python 在本機處理檔案。命令列會顯示相對路徑，請妥善保管操作紀錄。SHA-256 用來比對內容，沒有加密功能。這個網頁只處理範例，不會讀取個人檔案。點選 GitHub 連結才會開啟外部網站。')],
+ [L('What changes on disk?','實際執行與限制'),L('Preview is the default. With <code>--apply</code>, duplicate files move to <code>.tidystage/held</code> inside the same directory tree. This frees no disk space. The journal contains paths and hashes. Keep it private. Use <code>--summary</code> to share counts only. A changed file or occupied original path blocks undo. Keep a separate backup.','預設僅顯示預覽。加 <code>--apply</code> 後，重複檔案會移動到目前資料夾的 <code>.tidystage/held</code>，不釋放磁碟空間。操作紀錄含路徑和摘要，請妥善保管。可用 <code>--summary</code> 僅分享統計。內容改變或原路徑被佔用時，復原操作會停止。請另留備份。')]
  ];
  let was=$$('#cases details').map(d=>d.open);
  $('#cases').innerHTML=items.map(([name,txt],i)=>`<details ${(was.length?was[i]:i===0)?'open':''}><summary>${name}${icon('plus')}</summary><p>${txt}</p></details>`).join('');
 }
 $('#about').onclick=()=>{
- const prov=L('TidyStage 0.2.0rc1 is a candidate based on Escape File Tools by scweos. Select a module in the architecture section to read the candidate source. The GitHub link below identifies the published baseline.','TidyStage 0.2.0rc1 是基于 scweos 的 Escape File Tools 制作的候选版。点选架构图模块可阅读本版源码，下方 GitHub 链接指向原项目基线。');
- dialog(T('about'),`<p>${prov}</p><h4>${external(repo+'/tree/'+data.sha,'scweos / Escape-file-tools')}</h4><code class="hashid">${data.sha}</code><p>${L('All examples use synthetic data. Recorded Python results omit the machine-specific plan ID. The browser computes previews in JavaScript.','只使用模拟材料。Python 实测记录省略本机计划编号，网页用 JavaScript 实时复算预览。')}</p><h4>TidyStage · MIT</h4><pre class="license">${esc(data.source.LICENSE)}</pre><h4>Inter · SIL Open Font License</h4><pre class="license">${esc(data.ofl)}</pre>`)
+ const prov=L('TidyStage 0.3.0rc1 is a candidate based on Escape File Tools by scweos. Select a module in the architecture section to read the candidate source. The GitHub link below identifies the published baseline.','TidyStage 0.3.0rc1 是以 scweos 的 Escape File Tools 為基礎開發的候選版本。點選架構圖模組可閱讀本版原始碼，下方 GitHub 連結指向原專案基準版本。');
+ dialog(T('about'),`<p>${prov}</p><h4>${external(repo+'/tree/'+data.sha,'scweos / Escape-file-tools')}</h4><code class="hashid">${data.sha}</code><p>${L('All examples use synthetic data. Recorded Python results omit the machine-specific plan ID. The browser computes previews in JavaScript.','這裡只使用模擬資料。Python 實測紀錄已省略本機作業編號。網頁會用 JavaScript 即時重算預覽結果。')}</p><h4>TidyStage · MIT</h4><pre class="license">${esc(data.source.LICENSE)}</pre><h4>Inter · SIL Open Font License</h4><pre class="license">${esc(data.ofl)}</pre>`)
+};
+$('#desktop').onclick=()=>{
+ const steps=L('Choose <b>Try a sample</b> to create eight temporary files. Select the copies to stage, review their destinations, then use <b>Undo a batch</b> to check the original paths and contents.','按「試用範例」建立 8 份暫存檔案。選擇要暫存的副本，確認移動位置，再按「復原上一批」核對原始路徑與檔案內容。');
+ const status=L('The macOS app passed this recovery check on Apple silicon and under Rosetta. Windows and Linux packages still need native testing. The offline page itself only changes samples in memory.','macOS 版已在 Apple 晶片與 Rosetta 環境通過這項復原測試。Windows 與 Linux 安裝包仍待實機測試。離線網頁只會變更記憶體中的範例。');
+ dialog(T('desktop')+' · 0.3.0rc1',`<p>${steps}</p><img id="walk" alt="${L('Select, review, stage and restore two copies.','選取、檢查、暫存並復原兩份副本。')}" style="display:block;width:100%;max-width:635px;border:1px solid #d1ded8;border-radius:12px;margin:14px auto" src="data:image/gif;base64,${data.desktop}"><p>${status}</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button id="switchdiagram" class="btn small subtle">${L('See desktop architecture','查看桌面版架構')}</button><button id="nativedownload" class="btn small primary">${L('Download diagram','下載架構圖')}</button></div>`);
+ let view=false;
+ $('#switchdiagram').onclick=()=>{view=!view;$('#walk').src=view?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data.native):'data:image/gif;base64,'+data.desktop;$('#switchdiagram').textContent=view?L('Watch walkthrough','觀看操作示範'):L('See desktop architecture','查看桌面版架構')};
+ $('#nativedownload').onclick=()=>save(data.native,'image/svg+xml;charset=utf-8','TidyStage-Desktop.svg')
 };
 $('#getcli').onclick=()=>{
- dialog('TidyStage · 0.2.0rc1',`<p>${L('Download the self-contained Python application. Use a current Python 3 interpreter. Run this demo from the download folder to stage and restore disposable samples.','下载单文件 Python 程序。请使用较新的 Python 3，在下载目录运行下面的演示。程序只在临时目录中创建、暂存并恢复模拟文件。')}</p><button class="btn primary small" id="downloadpyz">${icon('download')}tidystage.pyz</button><h4>${L('Recorded demo run','内置演示实测输出')}</h4><pre class="terminal"><span>$ python3 tidystage.pyz demo</span>\n\n${esc(data.cliDemo.trim())}</pre><p>${L('On Windows, use py in place of python3. Before working with real data, back up the directory and review the preview. Staging requires local hard-link support.','在 Windows 上可用 py 替代 python3。处理实际文件前请先备份并核对预览。暂存需要本地文件系统支持硬链接。')}</p><div class="mini">SHA-256</div><code class="hashid">${data.binaryDigest}</code>`);
+ dialog('TidyStage · 0.3.0rc1',`<p>${L('Download the self-contained Python application. Use a current Python 3 interpreter. Run this demo from the download folder to stage and restore disposable samples.','下載單一檔案 Python 程式。請使用較新的 Python 3，在下載資料夾執行下面的示範。程式只在暫存資料夾中建立、暫存並還原範例檔案。')}</p><button class="btn primary small" id="downloadpyz">${icon('download')}tidystage.pyz</button><h4>${L('Recorded demo run','內建示範實測輸出')}</h4><pre class="terminal"><span>$ python3 tidystage.pyz demo</span>\n\n${esc(data.cliDemo.trim())}</pre><p>${L('On Windows, use py in place of python3. Before working with real data, back up the directory and review the preview. Staging requires local hard-link support.','在 Windows 上可用 py 替代 python3。處理實際檔案前請先備份並核對預覽。暫存需要本機檔案系統支援硬連結。')}</p><div class="mini">SHA-256</div><code class="hashid">${data.binaryDigest}</code>`);
  $('#downloadpyz').onclick=()=>save(decode('pyz'),'application/octet-stream','tidystage.pyz');
 };
 $('#stage').onclick=()=>{
  const records=state.rows.filter(f=>f.dest&&f.dest!==f.p);
  const input=new Map(paths.map(p=>[p,contents(p,edited)])), virtual=new Map(input);
- const title=L('In-memory rehearsal','内存模拟');
+ const title=L('In-memory rehearsal','記憶體內模擬');
  const move=(src,dst)=>{
-  if(!virtual.has(src)||virtual.has(dst))throw new Error(L('Path conflict','路径冲突'));
+  if(!virtual.has(src)||virtual.has(dst))throw new Error(L('Path conflict','路徑衝突'));
   virtual.set(dst,virtual.get(src));virtual.delete(src);
  };
  try{
   for(const f of records)move(f.p,f.dest);
   const plan=records.map(f=>esc(f.p)+'  →  '+esc(f.dest)).join('\n');
   const count=records.length;
-  const detail=mode==='d'?L('Copies are held under .tidystage/held. All eight files still exist. No space is freed.','副本移到 .tidystage/held，8 份文件都保留，不释放空间。'):L('Only the paths change. Contents are preserved.','只改变文件路径，保留原始内容。');
-  dialog(title,`<div id="simulation"><h3>${L('Simulated moves','模拟移动')} · ${count}</h3><p>${detail}</p><pre class="terminal">${plan}</pre><button id="reverse" class="btn primary small">${icon('reset')}${L('Undo this batch','撤回这批操作')}</button></div>`);
+  const detail=mode==='d'?L('Copies are held under .tidystage/held. All eight files still exist. No space is freed.','副本移到 .tidystage/held，8 份檔案都保留，不釋放空間。'):L('Only the paths change. Contents are preserved.','只改變檔案路徑，保留原始內容。');
+  dialog(title,`<div id="simulation"><h3>${L('Simulated moves','模擬移動')} · ${count}</h3><p>${detail}</p><pre class="terminal">${plan}</pre><button id="reverse" class="btn primary small">${icon('reset')}${L('Undo this batch','復原這批操作')}</button></div>`);
   $('#reverse').onclick=()=>{
    for(const f of [...records].reverse())move(f.dest,f.p);
    const equal=[...input].filter(([p,v])=>virtual.get(p)===v).length;
-   $('#simulation').innerHTML=`<h3>${equal} / ${input.size} · ${L('Paths and contents restored','路径和内容已恢复')}</h3><p>${L('Each simulated path and its contents were compared with the starting state. No local files were accessed.','已逐项对照模拟文件的初始路径和内容，演示未读取本机文件。')}</p><pre class="terminal">${[...input].map(([p,v])=>(virtual.get(p)===v?'✓  ':'×  ')+esc(p)).join('\n')}</pre><button id="done" class="btn subtle small">${L('Return to preview','返回预览')}</button>`;
+   $('#simulation').innerHTML=`<h3>${equal} / ${input.size} · ${L('Paths and contents restored','路徑和內容已還原')}</h3><p>${L('Each simulated path and its contents were compared with the starting state. No local files were accessed.','已逐項比對範例檔案的初始路徑和內容，示範未讀取本機檔案。')}</p><pre class="terminal">${[...input].map(([p,v])=>(virtual.get(p)===v?'✓  ':'×  ')+esc(p)).join('\n')}</pre><button id="done" class="btn subtle small">${L('Return to preview','回到預覽')}</button>`;
    $('#done').onclick=()=>$('#modal').close();$('#done').focus();
   };
  }catch(e){dialog(title,esc(e.message))}
 };
 function language(v){
  clearTimeout(tipTimer);$('#note').classList.remove('seen');
- zh=v;document.documentElement.lang=zh?'zh-Hans':'en';
- document.title=L('TidyStage — Interactive technical case study · scweos','TidyStage · 互动技术案例 · scweos');
+ zh=v;document.documentElement.lang=zh?'zh-TW':'en';
+ document.title=L('TidyStage — Interactive technical case study · scweos','TidyStage · 互動技術案例 · scweos');
  $$('[data-key]').forEach(e=>e.innerHTML=T(e.dataset.key));
  $('#en').setAttribute('aria-pressed',!v);$('#cn').setAttribute('aria-pressed',v);
- $('#burger').setAttribute('aria-label',L('Menu','菜单'));$('#close').setAttribute('aria-label',L('Close','关闭'));
+ $('#burger').setAttribute('aria-label',L('Menu','選單'));$('#close').setAttribute('aria-label',L('Close','關閉'));
  $('#layerBtn').setAttribute('aria-label',$('.stackcontrol span').textContent);
  $('#reset').setAttribute('aria-label',T('reset'));$('#svg').setAttribute('aria-label',T('svg'));
- $('.tabs').setAttribute('aria-label',L('Commands','命令'));
+ $('.tabs').setAttribute('aria-label',L('Commands','指令'));
  $$('.save').forEach(b=>b.setAttribute('aria-label',T('save')));
  showDiagram();cases();run();
 }

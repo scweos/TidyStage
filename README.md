@@ -1,82 +1,67 @@
-![TidyStage — Preview file cleanup before anything moves](docs/social-preview.png)
-
 # TidyStage
 
-[简体中文](README.zh-CN.md) · [How recovery works](docs/recovery.md) · [Architecture](docs/architecture.svg) · [Changes since Escape File Tools](CHANGELOG.md)
+**Find duplicate files, choose the copy to keep, and undo a batch of changes.**
 
-**Review a file cleanup, stage duplicate copies, and undo the latest batch.** A local Python CLI for handovers, mixed downloads and messy project folders. No runtime packages, account or upload.
+[繁體中文（臺灣）](README.zh-TW.md) · [Recovery guide](docs/recovery.md) · [How the engine works](docs/engineering.md) · [Build and test](CONTRIBUTING.md) · [MIT](LICENSE)
 
-Two files called `agenda.txt` disagree about a room number. A third called `welcome.txt` is an exact copy of one of them. Which two match? Run a real cleanup and restore all eight sample files in a disposable directory.
+Two files named `agenda.txt` give different room numbers. A third file, `welcome.txt`, matches one of them byte for byte. Which copy belongs in the course folder?
+
+Open TidyStage and choose **Try a sample**. It creates eight files in a temporary folder. Keep the attachment, stage the other copy, then choose **Undo a batch**. TidyStage checks all eight paths and contents after the last undo.
+
+![TidyStage desktop comparing course documents, reviewing two proposed moves and restoring the original files](docs/desktop.gif)
+
+## Getting started
+
+This is the **0.3.0rc1 release candidate**. The desktop packages are local test builds. A public release is pending. If you received a package, use the instructions below. The app opens in English. Select **繁體中文** to switch to Traditional Chinese.
+
+| System | Open the application | Verification |
+| --- | --- | --- |
+| macOS 12 or later, Apple silicon or Intel | Extract the universal ZIP and double-click **TidyStage.app**. | Tested on macOS 15.8 using Apple silicon and Rosetta. Ad hoc signature only. |
+| Windows 10/11, x64 | Extract **all** files. Keep `runtime` beside **TidyStage.exe**, then double-click the app. Requires [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). | Cross-compiled. Native testing and publisher signing pending. |
+| Debian 12 or Ubuntu 24.04 desktop | Open the `.deb` in the system installer, install its dependencies, then open **TidyStage** from Applications. | Package structure checked. Installation and GTK runtime testing pending. |
+
+The desktop packages need no command-line setup. Windows and macOS include the Python runtime. The Linux installer uses system Python, GTK 3 and WebKitGTK 4.1. If the system blocks an untrusted build, use the offline demonstration or wait for a signed release.
+
+**Prefer a browser?** Download [the offline case study](docs/index.html) and open it locally. Change one byte to see a duplicate group disappear. Check 22 browser previews against recorded Python runs. This page operates on samples in memory. The desktop app works on disk.
+
+## A first pass through your own folder
+
+1. **Choose a folder** that you have backed up. Pause sync and close files that other programs might edit.
+2. **Find duplicates** checks file sizes, then hashes equal-size candidates with SHA-256. Choose **Keep this one** to retain a different path. Clear any copies you want to leave alone.
+3. **Review changes** lists every selected move, including selections hidden by search. Check the source and destination. Confirm only when you can account for each move.
+4. **Undo a batch** checks the last outstanding batch in that folder. Reopen the same folder after a restart to see its history.
+
+**Staging frees zero bytes.** Copies remain under `.tidystage/held`. The journal records relative paths, file identifiers and digests. Keep it private. Moving files requires hard links on a single local volume. An interruption may leave a partial batch. Read [the recovery limits](docs/recovery.md) before processing working copies.
+
+| Tool | A useful detail |
+| --- | --- |
+| Organize files | If `txt/agenda.txt` exists, two incoming files with that name get distinct destinations during preview. Including subfolders combines their contents by extension. |
+| Batch rename | Choose a prefix, start number, suffix and optional date. Each file keeps its folder and last extension. |
+| Privacy | The application uses local process pipes. It has no accounts, analytics or upload service. The desktop scan skips hidden entries, links and common app bundles. |
+
+## For people who script file work
+
+The Python CLI uses the standard library. From the source directory, these commands run a temporary demonstration and two read-only previews.
 
 ```sh
 python3 -m tidystage demo
-```
-
-Run from this source folder with Python 3.8+ and a filesystem supporting hard links. On Windows, use `py` instead of `python3`. For the standalone application, run `python3 tidystage.pyz demo` from its download folder.
-
-```text
-PREVIEW   8 files   5 hashed   2 groups
-  KEEP agenda.txt    STAGE email/welcome.txt
-  KEEP rubric.csv    STAGE rubric_v2.csv
-APPLY     2 copies staged   0 bytes freed
-UNDO      8/8 original paths and contents verified
-```
-
-**Prefer a browser?** Open [docs/index.html](docs/index.html) locally. On GitHub, download the raw HTML file first. Change one byte, compare 22 previews with captured Python runs and reverse a simulated move. The demo works offline with synthetic data. The numbers above describe those samples only.
-
-<details>
-<summary>Watch the 12-second walkthrough with three of the eight samples</summary>
-
-![The two Room 204 files match. Room 206 differs. After staging and undo, all eight original files are verified.](docs/demo.gif)
-
-</details>
-
-## Preview your own working copy
-
-Use a backed-up, quiet local folder. These commands only preview changes.
-
-```sh
-python3 -m tidystage dedup ./handover
-python3 -m tidystage organize ./handover --recursive
-python3 -m tidystage rename ./handover --prefix lab_ --start 10
-```
-
-| Command | What the plan does | Default scope |
-| --- | --- | --- |
-| `dedup` | Group by byte size, hash equal-size candidates with SHA-256, keep the first path in lexical order and stage other copies. | Includes subfolders. Use `--no-recursive` to limit the scan. |
-| `organize` | Use lowercase extension folders, reserving destinations across the batch. An existing `txt/agenda.txt` stays put. Two more get `_1` and `_2`. | Top level. `--recursive` flattens folders. |
-| `rename` | Sort paths, replace stems with numbered names, preserve the parent directory and last extension. | Top level. Add `--recursive` for subfolders. |
-| `undo` | Reverse the latest outstanding batch after checking content, file identity and original paths. | Same root as the original operation. |
-
-A content match cannot decide whether two courses need separate records. Review the proposed keeper. Exclude material with `--ignore 'archive/*' '*.tmp'` and preview again. Patterns match basenames and relative paths, case-sensitively.
-
-## Apply a reviewed plan
-
-Supply the plan ID from your preview to catch changes in the plan. The commands containing `--apply` **write to disk**.
-
-```sh
-python3 -m tidystage dedup ./handover --apply --expect YOUR_PLAN_ID
-python3 -m tidystage undo ./handover
-python3 -m tidystage undo ./handover --apply
-```
-
-`--expect` is optional. Without it the tool acts on a fresh scan. Plan IDs identify planned operations, not every byte in the directory. The recovery journal is stored under `.tidystage/`. **Staging frees no disk space.** The tool does not purge held copies. Keep a backup and read the [recovery limits](docs/recovery.md) before applying a plan.
-
-## Use in a script
-
-```sh
 python3 -m tidystage dedup ./handover --json --summary
-python3 -m tidystage rename ./handover --date --prefix lab_ --suffix _final --pattern lab=optics
+python3 -m tidystage organize ./handover --recursive
 ```
 
-`--json` returns relative paths, sizes and a plan ID. Duplicate entries include a keeper and digest. `--summary` omits paths, digests and the ID. Exit codes are 0 on success, 1 on an operational error and 2 on invalid CLI syntax. Check the exit code before parsing stdout.
+Use [the command reference](docs/cli.md) for plan checks, recovery and installation. The legacy `escape-files` command remains available. The old permanent deletion flag is disabled.
 
-## Reproduce the 1,200-file check
+## Reproduce the checks
 
-Run `python3 -B tools/verify_roundtrip.py`. The test generates a fresh tree, applies each command to the same starting files and reverses it. It checks every restored path and SHA-256 digest. The [local results](docs/roundtrip.json) include 240 duplicate groups, 720 size candidates and 1,200 distinct organization destinations. This is a correctness check on small synthetic files. It provides no throughput estimate.
+```sh
+python3 -B -m unittest discover -s tests -v
+python3 -B tools/verify_roundtrip.py
+```
 
-## Install locally or contribute
+The second command creates 1,200 small synthetic files, runs each operation and reverses it. In the [recorded run](docs/roundtrip.json), 720 files met the size filter and 240 copies were staged. After each undo, all 1,200 relative paths and SHA-256 digests matched the initial set. See the [test conditions](docs/engineering.md) for limitations.
 
-Use Python 3.9+ for a source install and a new virtual environment to avoid sharing files with the earlier distribution. From the checkout, run `python3 -m pip install .` to install `tidystage` and the legacy `escape-files` entry point. For a fully offline demo, run the module directly. Version `0.2.0rc1` is a release candidate. The old `--delete` flag fails explicitly.
+## Help improve the next build
 
-[Tests and contributions](CONTRIBUTING.md) · [Private reporting](SECURITY.md) · [MIT license](LICENSE)
+What would stop you from acting on a preview? A useful report includes an invented folder tree, your platform and the move you expected. Leave out real records, screenshots with names and local journals. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
+
+TidyStage continues [Escape File Tools](https://github.com/scweos/Escape-file-tools/tree/bfc46e036e1808a424544849a481b9e1e73153ab). [Change history](CHANGELOG.md)

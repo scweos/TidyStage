@@ -1,5 +1,6 @@
-include README.zh-CN.md LICENSE CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md
+include README.zh-TW.md LICENSE CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md
 recursive-include tests *.py
-recursive-include tools *.py
+recursive-include tools *.py *.cjs
 recursive-include docs *.html *.svg *.png *.gif *.md *.json
 recursive-include web *.js *.css *.html *.svg *.woff2 *.txt
+recursive-include desktop *.py *.css *.js *.html *.svg *.m *.c *.rc *.icns *.ico *.desktop tidystage-desktop

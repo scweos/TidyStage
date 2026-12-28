@@ -1,5 +1,13 @@
 # Changes
 
+## 0.3.0rc1 · TidyStage Desktop
+
+- Open a folder through the system picker, choose a keeper, search a preview, move selected files and recover the most recent batch in that folder.
+- Added a temporary course-handover exercise, desktop help, a light and dark theme, and English with Traditional Chinese (Taiwan).
+- Added native hosts for macOS, Windows and Linux. The Python worker runs locally and shares its planners and journal with the CLI.
+- Added 20 desktop tests and native self-test entry points. The Windows and Linux packages still need desktop acceptance testing.
+- Updated the offline case, source excerpts and architecture diagrams. The CLI remains available separately.
+
 ## 0.2.0rc1 · Candidate
 
 - Proposed name TidyStage. Both `tidystage` and `escape-files` console commands use the same CLI.

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=TidyStage
+GenericName=File organizer
+GenericName[zh_TW]=檔案整理工具
+Comment=Find duplicate files, review moves and undo a batch
+Comment[zh_TW]=找出重複檔案、檢查移動位置與復原整批操作
+Exec=/usr/bin/tidystage-desktop
+Icon=tidystage
+Terminal=false
+Categories=Utility;FileTools;
+Keywords=folder;organize;deduplicate;cleanup;rename;
+StartupNotify=false

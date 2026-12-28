@@ -1,6 +1,7 @@
 """Shared planning rules. No writes during discovery or planning."""
 from __future__ import annotations
 
+from contextvars import ContextVar
 import fnmatch
 import hashlib
 import json
@@ -14,6 +15,16 @@ STATE = ".tidystage"
 RESERVED = {STATE, ".git", ".hg", ".svn"}
 
 
+# Per-task callbacks keep CLI calls silent and allow desktop previews to stop.
+watch = ContextVar("watch", default=None)
+
+
+def progress(phase, step=0, total=0):
+    callback = watch.get()
+    if callback is not None:
+        callback(phase, step, total)
+
+
 class Refuse(ValueError):
     """The proposed operation cannot be performed as described."""
 
@@ -21,7 +32,7 @@ class Refuse(ValueError):
 def redirected(s):
     attrs = getattr(s, "st_file_attributes", 0)
     # Windows reparse points and offline objects; macOS dataless placeholders.
-    return (stat.S_ISLNK(s.st_mode) or bool(attrs & (0x400 | 0x1000))
+    return (stat.S_ISLNK(s.st_mode) or bool(attrs & (0x400 | 0x1000 | 0x40000 | 0x400000))
             or bool(getattr(s, "st_flags", 0) & getattr(stat, "SF_DATALESS", 0x40000000)))
 
 
@@ -33,10 +44,18 @@ def root_path(value):
     return path.resolve(strict=True)
 
 
+WIN_NAMES = {"AUX", "PRN", "CON", "NUL", "CONIN$", "CONOUT$"} | {
+    prefix + str(num) for prefix in ("COM", "LPT") for num in "123456789¹²³"
+}
+
+
 def component(name):
     if (not name or name in (".", "..") or any(c in name for c in "/\\:\0")
             or name.rstrip(". ") != name or any(ord(c) < 32 for c in name)
-            or name.casefold() in RESERVED):
+            or name.casefold() in RESERVED
+            or any(0xd800 <= ord(c) <= 0xdfff for c in name)
+            or (os.name == "nt" and (any(c in name for c in '<>"|?*')
+                or name.split(".")[0].rstrip().upper() in WIN_NAMES))):
         raise Refuse("Unsafe or reserved filename.")
     return name
 
@@ -96,7 +115,7 @@ class Record:
         return cls(name, s.st_size, s.st_mtime_ns, s.st_dev, s.st_ino)
 
 
-def snapshot(root, recursive, ignore=()):
+def snapshot(root, recursive, ignore=(), *, exclude=None):
     records, skipped = [], 0
     device = root.stat().st_dev
 
@@ -104,7 +123,11 @@ def snapshot(root, recursive, ignore=()):
         nonlocal skipped
         for path in sorted(directory.iterdir(), key=lambda p: p.name):
             name = path.relative_to(root).as_posix()
+            progress("scan", len(records))
             if path.name.casefold() in RESERVED:
+                continue
+            if exclude and exclude(path):
+                skipped += 1
                 continue
             if any(fnmatch.fnmatchcase(s, pat) for s in (name, path.name)
                    for pat in ignore):
