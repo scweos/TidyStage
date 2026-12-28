@@ -2,6 +2,7 @@
 """GTK 3 desktop host. Rendering uses WebKitGTK 4.1 with an ephemeral data store."""
 
 import json
+import os
 import sys
 from pathlib import Path
 from subprocess import PIPE, Popen
@@ -28,6 +29,7 @@ win.add(view)
 worker = Popen(
     [sys.executable, "-I", "-B", "-S", str(APP / "engine.pyz")],
     cwd=APP,
+    env={**os.environ, "TIDYSTAGE_TEST": "1"} if test else None,
     stdin=PIPE,
     stdout=PIPE,
 )

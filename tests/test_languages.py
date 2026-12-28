@@ -5,6 +5,7 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from desktop.worker import LOCALES, Problem, Session
 
@@ -26,6 +27,18 @@ class LanguageTests(unittest.TestCase):
                 s.command({"op": "language", "locale": "../other"})
             (store / "language.json").write_text('["fr-FR"]')
             self.assertEqual(s.command({"op": "hello"})["locale"], "en-US")
+
+    def test_self_test_does_not_restore_or_save_personal_settings(self):
+        with tempfile.TemporaryDirectory() as temp:
+            store = Path(temp).resolve() / "Private"
+            with patch("desktop.worker.private_folder", return_value=store), patch.dict(
+                "os.environ", {"TIDYSTAGE_TEST": "1"}
+            ):
+                session = Session()
+                self.assertEqual(session.command({"op": "hello"})["watches"], [])
+                session.command({"op": "language", "locale": "uk-UA"})
+                self.assertFalse(store.exists())
+                session.close()
 
     def test_all_static_desktop_strings_have_two_more_translations(self):
         ui = Path(__file__).resolve().parents[1] / "desktop/ui"

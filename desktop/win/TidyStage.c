@@ -356,6 +356,8 @@ typedef HRESULT(WINAPI *CreateEnv)(PCWSTR, PCWSTR, ICoreWebView2EnvironmentOptio
                                    ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler *);
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prev, LPSTR cmd, int show) {
     testing = strstr(cmd, "--self-test") != NULL;
+    if (testing && !SetEnvironmentVariableW(L"TIDYSTAGE_TEST", L"1"))
+        return 1;
     SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
