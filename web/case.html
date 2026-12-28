@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; font-src data:; img-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TidyStage — Interactive technical case study · scweos</title>
+<meta name="description" content="An interactive case study in local file management for higher education. Compare a browser demonstration with the Python source and recorded dry runs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23008d65' d='m16 1 16 8-16 8L0 9zM0 16l4-2 12 6 12-6 4 2-16 8zm0 7 4-2 12 6 12-6 4 2-16 8z'/%3E%3C/svg%3E">
+<style>@@CSS@@</style>
+</head>
+<body>
+<a class="skip" href="#demo" data-key="skip">Skip to demo</a>
+<header id="bar">
+ <div class="wrap navbar">
+  <a href="#overview" class="brand" aria-label="scweos">
+   <svg viewBox="0 0 34 34" width="34" height="34" fill="none" aria-hidden="true"><path d="M1 23.2 17 15l16 8.2-16 8.3Z" fill="#0a332b"/><path d="m1 18 16-8.3L33 18v1.9l-16 8.3-16-8.3Z" fill="var(--page)"/><path d="M1 16.4 17 8.1l16 8.3-16 8.3Z" fill="#008e62"/><path d="m1 10.8 16-8.3 16 8.3v2L17 21 1 12.8Z" fill="var(--page)"/><path d="M1 9.8 17 1.5l16 8.3-16 8.3Z" fill="#12c78c"/></svg>
+   scweos
+  </a>
+  <nav id="nav"><a href="#overview" class="active" data-key="top">Overview</a><a href="#demo" data-key="demo">Live demo</a><a href="#architecture" data-key="arch">Architecture</a><a href="#privacy" data-key="priv">Privacy</a></nav>
+  <div class="utilities">
+   <div class="language" role="group" aria-label="Language / 语言"><button id="en" lang="en" aria-pressed="true">EN</button><button id="cn" lang="zh-Hans" aria-pressed="false">中文</button></div>
+   <button class="btn subtle save" data-save><i data-i="download"></i><span data-key="save">Download HTML</span></button>
+   <button id="burger" class="icon-btn" aria-controls="nav" aria-expanded="false"><i data-i="menu"></i></button>
+  </div>
+ </div>
+</header>
+<main>
+ <section class="hero" id="overview">
+  <div class="wrap herogrid">
+   <div class="intro">
+    <div class="kicker"><span class="dash"></span><span data-key="topic">Local file toolkit</span><b>/</b><span data-key="he">v0.2.0rc1</span></div>
+    <h1>Tidy<span>Stage</span></h1>
+    <p class="lede" data-key="lead">Preview file cleanup before anything moves. Stage duplicate files, organize folders and undo the last batch.</p>
+    <div class="actions">
+     <a href="#demo" class="btn primary"><i data-i="play"></i><span data-key="try">Try the demo</span></a>
+     <button class="btn subtle" id="getcli"><i data-i="terminal"></i><span data-key="get">Get the CLI</span></button>
+    </div>
+    <div class="origin"><i data-i="git"></i> <span data-key="base">Based on</span> <a target="_blank" rel="noopener noreferrer" href="https://github.com/scweos/Escape-file-tools/tree/@@SHA@@">Escape File Tools <i data-i="external"></i></a>
+    </div>
+   </div>
+   <button type="button" class="figure" id="layerBtn" aria-pressed="false">@@ART@@<span class="stackcontrol"><i data-i="layers"></i><span data-key="collapse">Stack layers</span></span></button>
+  </div>
+ </section>
+ <section class="light" id="demo">
+  <div class="wrap sectionwrap">
+   <div class="sectionhead">
+    <div><div class="index"><b>01</b><span></span><span data-key="demoK">Interactive demo</span></div>
+    <h2 data-key="demoH">Course handover</h2></div>
+    <div class="sample-actions"><span class="local"><i data-i="box"></i><span data-key="count">8 synthetic files</span></span><button class="btn subtle small" id="samples"><i data-i="download"></i><span data-key="zip">Sample ZIP</span></button></div>
+   </div>
+   <p class="sub" data-key="story">An optics lab coordinator inherits eight sample files from email and a learning platform. Which are copies, and which are revisions?</p>
+   <div class="bench">
+    <div class="tabrow">
+     <div class="tabs" role="tablist" aria-label="Commands">
+      <button id="tabd" role="tab" aria-controls="work" aria-selected="true" data-mode="d"><i data-i="duplicate"></i><span data-key="dedup">Deduplicate</span></button>
+      <button id="tabo" role="tab" aria-controls="work" aria-selected="false" tabindex="-1" data-mode="o"><i data-i="folder"></i><span data-key="organize">Organize</span></button>
+      <button id="tabr" role="tab" aria-controls="work" aria-selected="false" tabindex="-1" data-mode="r"><i data-i="edit"></i><span data-key="rename">Rename</span></button>
+     </div>
+     <button class="plain reset" id="reset"><i data-i="reset"></i><span data-key="reset">Reset</span></button>
+    </div>
+    <div id="work" role="tabpanel" aria-labelledby="tabd">
+     <div class="commandline"><div><span class="prompt" aria-hidden="true">$</span><code id="command">tidystage dedup ./handover --json</code></div><button class="plain" id="log"><i data-i="terminal"></i><span data-key="output">CLI output</span><i data-i="chev"></i></button></div>
+     <div id="controls"></div>
+     <div class="workarea">
+      <div class="files"><div id="stats"></div><div id="table"></div></div>
+      <aside id="detail"></aside>
+     </div>
+     <div class="verified"><button class="plain" id="proof"></button><button class="btn small primary" id="stage"><i data-i="swap"></i><span data-key="stage">Simulate apply &amp; undo</span></button></div>
+    </div>
+   </div>
+   <div class="verifyrow"><div id="how"><i data-i="info"></i><span data-key="how">This browser demo uses in-memory samples. Compare its results with recorded Python output or download the files to repeat the test.</span></div><button id="verify" class="btn small subtle"><i data-i="check"></i><span data-key="verify">Run all 22 checks</span></button></div>
+  </div>
+ </section>
+ <section id="architecture" class="architecture">
+  <div class="wrap sectionwrap">
+   <div class="sectionhead">
+    <div><div class="index"><b>02</b><span></span><span data-key="archK">Software architecture</span></div><h2 data-key="archH">Inside the Python CLI</h2></div>
+    <button class="btn small" id="svg"><i data-i="download"></i><span class="wide-svg" data-key="svg">Architecture SVG</span><span class="short-svg">SVG</span></button>
+   </div>
+   <p class="sub" data-key="archSub">Select a module to see the decision it makes and the Python that implements it.</p>
+   <div class="blueprint"><div id="diagram"></div><div id="codepanel"></div></div>
+   <div class="rev"><span>scweos / TidyStage <b>·</b> v0.2.0rc1</span><span data-key="stdlib">Python 3.8+ · Standard library only at runtime</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/scweos/Escape-file-tools/commit/@@SHA@@"><i data-i="git"></i>Base · bfc46e0<i data-i="external"></i></a></div>
+  </div>
+ </section>
+ <section id="privacy">
+  <div class="wrap sectionwrap governance">
+   <div><div class="index"><b>03</b><span></span><span data-key="privK">Privacy &amp; accountability</span></div><h2 data-key="privH">Who decides<br>what stays?</h2>
+   <p class="sub" data-key="privSub">An identical syllabus may belong in two course records. A digest can identify a copy. The person responsible for the records decides whether both must stay.</p></div>
+   <div id="cases"></div>
+  </div>
+ </section>
+</main>
+<footer><div class="wrap foot"><div><strong>TidyStage</strong><span>scweos</span></div><button class="plain" id="about" data-key="about">Sources &amp; licenses</button><button class="plain" data-save><i data-i="download"></i><span data-key="save">Download HTML</span></button><a href="#overview" class="plain"><span data-key="back">Back to top</span><i data-i="up"></i></a></div></footer>
+<dialog id="modal" aria-labelledby="modal-title"><div class="modal-h"><h3 id="modal-title"></h3><button class="icon-btn" id="close" autofocus><i data-i="x"></i></button></div><div id="modal-body"></div></dialog>
+<div id="note" role="status"></div><div class="sr" aria-live="polite" id="status"></div>
+<noscript>This offline demonstration needs JavaScript. 本地演示需要启用 JavaScript。</noscript>
+<script id="data" type="application/json">@@EVIDENCE@@</script>
+<script>
+@@SCRIPT@@
+</script>
+</body>
+</html>

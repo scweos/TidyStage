@@ -216,3 +216,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# File history and staged copies are local to the working folder
+.tidystage/
+.DS_Store

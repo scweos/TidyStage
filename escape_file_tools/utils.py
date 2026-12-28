@@ -1,95 +1,190 @@
+"""Shared planning rules. No writes during discovery or planning."""
 from __future__ import annotations
 
-from pathlib import Path
-from typing import Iterable, List, Optional
 import fnmatch
+import hashlib
+import json
 import os
+import stat
+import unicodedata
+from dataclasses import asdict, dataclass, field
+from pathlib import Path, PurePosixPath
+
+STATE = ".tidystage"
+RESERVED = {STATE, ".git", ".hg", ".svn"}
 
 
-def iter_files(
-    directory: Path,
-    recursive: bool = True,
-    ignore_patterns: Optional[List[str]] = None,
-) -> Iterable[Path]:
-    """
-    Yield files under the given directory with optional ignore patterns.
+class Refuse(ValueError):
+    """The proposed operation cannot be performed as described."""
 
-    Args:
-        directory: Root directory to scan.
-        recursive: If True, walk subdirectories.
-        ignore_patterns: List of glob patterns to skip (matched against
-                         relative path and basename).
 
-    Yields:
-        Path objects for regular files only.
-    """
-    if not directory.is_dir():
-        return
+def redirected(s):
+    attrs = getattr(s, "st_file_attributes", 0)
+    # Windows reparse points and offline objects; macOS dataless placeholders.
+    return (stat.S_ISLNK(s.st_mode) or bool(attrs & (0x400 | 0x1000))
+            or bool(getattr(s, "st_flags", 0) & getattr(stat, "SF_DATALESS", 0x40000000)))
 
-    ignore_patterns = ignore_patterns or []
 
-    if recursive:
-        walker = directory.rglob("*")
-    else:
-        walker = directory.iterdir()
+def root_path(value):
+    path = Path(value).expanduser()
+    s = path.lstat()
+    if redirected(s) or not stat.S_ISDIR(s.st_mode):
+        raise Refuse("Choose a local directory, not a link or placeholder.")
+    return path.resolve(strict=True)
 
-    for path in walker:
+
+def component(name):
+    if (not name or name in (".", "..") or any(c in name for c in "/\\:\0")
+            or name.rstrip(". ") != name or any(ord(c) < 32 for c in name)
+            or name.casefold() in RESERVED):
+        raise Refuse("Unsafe or reserved filename.")
+    return name
+
+
+def relative(value, *, allow_hold=False):
+    if not isinstance(value, str) or not value or value.startswith("/"):
+        raise Refuse("Expected a relative filename.")
+    parts = value.split("/")
+    if allow_hold and parts[:2] == [STATE, "held"] and len(parts) >= 3:
+        parts = parts[2:]
+    for part in parts:
+        component(part)
+    return value
+
+
+def checked(root, name, *, create=False, hold=False):
+    """Walk existing parents without accepting links or other mounts."""
+    relative(name, allow_hold=hold)
+    path = root
+    device = root.stat().st_dev
+    for part in name.split("/")[:-1]:
+        path = path / part
         try:
-            if not path.is_file():
-                continue
-        except OSError:
-            continue
-
-        try:
-            rel = path.relative_to(directory).as_posix()
-        except ValueError:
-            continue
-
-        name = path.name
-
-        skipped = False
-        for pattern in ignore_patterns:
-            if fnmatch.fnmatch(rel, pattern) or fnmatch.fnmatch(name, pattern):
-                skipped = True
+            s = path.lstat()
+        except FileNotFoundError:
+            if not create:
                 break
-        if skipped:
-            continue
-
-        yield path
-
-
-def human_size(num_bytes: int) -> str:
-    """
-    Convert a byte count into a human-readable string.
-    """
-    if num_bytes < 0:
-        return "0B"
-
-    units = ["B", "KB", "MB", "GB", "TB", "PB"]
-    size = float(num_bytes)
-    for unit in units:
-        if size < 1024.0 or unit == units[-1]:
-            if unit == "B":
-                return f"{int(size)}{unit}"
-            return f"{size:.1f}{unit}"
-        size /= 1024.0
-    return f"{size:.1f}PB"
+            path.mkdir(mode=0o700)
+            s = path.lstat()
+        if redirected(s) or not stat.S_ISDIR(s.st_mode) or s.st_dev != device:
+            raise Refuse("Destination parent is not a plain directory on this volume.")
+    return root / name
 
 
-def ensure_unique_path(target: Path) -> Path:
-    """
-    If the target path already exists, append a numeric suffix until unique.
-    """
-    if not target.exists():
-        return target
+def exists(path):
+    try:
+        path.lstat()
+        return True
+    except FileNotFoundError:
+        return False
 
-    stem = target.stem
-    suffix = target.suffix
-    parent = target.parent
-    counter = 1
 
-    while True:
-        candidate = parent / f"{stem}_{counter}{suffix}"
-        if not candidate.exists():
-            return candidate
-        counter += 1
+@dataclass(frozen=True)
+class Record:
+    path: str
+    size: int
+    modified: int
+    device: int
+    inode: int
+
+    @classmethod
+    def read(cls, root, name, *, hold=False):
+        s = checked(root, name, hold=hold).lstat()
+        if (redirected(s) or not stat.S_ISREG(s.st_mode) or s.st_nlink != 1
+                or s.st_dev != root.stat().st_dev):
+            raise Refuse("A source is no longer a regular single-link file.")
+        return cls(name, s.st_size, s.st_mtime_ns, s.st_dev, s.st_ino)
+
+
+def snapshot(root, recursive, ignore=()):
+    records, skipped = [], 0
+    device = root.stat().st_dev
+
+    def walk(directory):
+        nonlocal skipped
+        for path in sorted(directory.iterdir(), key=lambda p: p.name):
+            name = path.relative_to(root).as_posix()
+            if path.name.casefold() in RESERVED:
+                continue
+            if any(fnmatch.fnmatchcase(s, pat) for s in (name, path.name)
+                   for pat in ignore):
+                skipped += 1
+                continue
+            s = path.lstat()
+            if redirected(s) or s.st_dev != device:
+                skipped += 1
+            elif stat.S_ISDIR(s.st_mode):
+                if recursive:
+                    walk(path)
+            elif stat.S_ISREG(s.st_mode) and s.st_nlink == 1:
+                records.append(Record.read(root, name))
+            else:
+                skipped += 1
+
+    walk(root)
+    return sorted(records, key=lambda f: f.path), skipped
+
+
+def key(path):
+    return unicodedata.normalize("NFC", path).casefold()
+
+
+class Targets:
+    """Reserve both current inputs and destinations earlier in this plan."""
+    def __init__(self, root, files):
+        self.root = root
+        self.taken = {key(f.path) for f in files}
+        self.next_id = {}
+
+    def reserve(self, proposed, *, hold=False):
+        p = PurePosixPath(proposed)
+        n = self.next_id.get(key(proposed), 0)
+        while True:
+            name = (p.with_name(f"{p.stem}_{n}{p.suffix}").as_posix()
+                    if n else proposed)
+            dest = checked(self.root, name, hold=hold)
+            if key(name) not in self.taken and not exists(dest):
+                self.taken.add(key(name))
+                self.next_id[key(proposed)] = n + 1
+                return name
+            n += 1
+
+
+@dataclass(frozen=True)
+class Move:
+    source: Record
+    target: str
+    digest: str = ""
+    keep: str = ""
+
+
+@dataclass
+class Plan:
+    command: str
+    scanned: int
+    skipped: int
+    moves: list[Move] = field(default_factory=list)
+    hashed: int = 0
+    groups: int = 0
+    journal: str = ""
+
+    def token(self):
+        blob = json.dumps(asdict(self), sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(blob.encode()).hexdigest()[:16]
+
+    def describe(self, applied=False, summary=False):
+        out = {
+            "command": self.command, "mode": "applied" if applied else "preview",
+            "files": self.scanned, "skipped": self.skipped,
+            "changes": len(self.moves), "bytes_moved": sum(m.source.size for m in self.moves),
+        }
+        if self.command == "dedup":
+            out.update(candidates_hashed=self.hashed, groups=self.groups)
+        if not summary:
+            out["plan_id"] = self.token()
+            out["moves"] = [
+                {"from": m.source.path, "to": m.target, "bytes": m.source.size,
+                 **({"keep": m.keep, "sha256": m.digest} if m.keep else {})}
+                for m in self.moves
+            ]
+        return out

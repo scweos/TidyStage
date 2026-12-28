@@ -1,0 +1,25 @@
+{
+  "synthetic_files": 1200,
+  "runs": [
+    {
+      "command": "dedup",
+      "moves": 240,
+      "unique_destinations": 240,
+      "paths_and_sha256_restored": 1200,
+      "candidates_hashed": 720,
+      "groups": 240
+    },
+    {
+      "command": "organize",
+      "moves": 1200,
+      "unique_destinations": 1200,
+      "paths_and_sha256_restored": 1200
+    },
+    {
+      "command": "rename",
+      "moves": 1200,
+      "unique_destinations": 1200,
+      "paths_and_sha256_restored": 1200
+    }
+  ]
+}
