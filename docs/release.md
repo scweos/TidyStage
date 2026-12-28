@@ -1,8 +1,8 @@
-# 0.3.0rc2 · release review
+# 0.4.0b1 · release review
 
 ## Package contents
 
-- The universal Mac ZIP and disk image contain a Cocoa app and the Python runtime. The local build has an ad hoc signature.
+- The universal Mac ZIP contains a Cocoa app and the Python runtime. The local build has an ad hoc signature.
 - The Windows ZIP contains a GUI executable, WebView2 loader and embedded CPython. Users must extract the whole folder. The executable is unsigned.
 - The Debian package installs an application launcher and declares its Python, GTK and WebKitGTK dependencies.
 - The portable Python command, source code and offline case study provide separate ways to inspect the behavior.

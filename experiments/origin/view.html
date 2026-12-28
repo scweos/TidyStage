@@ -1,0 +1,151 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';font-src data:;script-src 'unsafe-inline';img-src data:;connect-src 'none';base-uri 'none';object-src 'none'">
+<title>TidyStage · Version history</title>
+<style>@@THEME@@
+.hero{grid-template-columns:1fr auto;align-items:end}.hero p{max-width:690px}
+#strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.file{display:block;text-align:left;border-radius:15px;padding:16px 17px;min-width:0;position:relative;overflow:hidden}
+.file[aria-pressed=true]{border-color:var(--blue);outline:1px solid var(--blue);background:#fafdff}
+.file .top{display:flex;align-items:center;justify-content:space-between;font-weight:600;color:var(--mut);letter-spacing:-.03em}
+.file[aria-pressed=true] .top{color:var(--blue)}
+.file .doc{width:33px;height:39px;border-radius:5px 10px 5px 5px;position:relative;background:linear-gradient(135deg,#69a8ff,#285cd9);box-shadow:0 2px 3px #1a51cb22;color:white;display:flex;align-items:flex-end;justify-content:center;font-size:10px;padding-bottom:5px;font-weight:655;letter-spacing:.02em}
+.doc:after{content:"";position:absolute;right:0;top:0;border-left:9px solid #adceff;border-top:9px solid white;border-radius:0 0 0 2px}
+.file b{font-size:14px;letter-spacing:-.018em;display:block;margin:13px 0 5px;overflow-wrap:anywhere;font-weight:625}
+.file code{color:var(--mut);font-size:11px}.file .same{color:#07775b}
+.panel>.end{border-bottom:1px solid var(--bd);padding:15px 23px}
+h2 span{color:var(--blue)}
+.grid{display:grid;grid-template-columns:1.07fr 1fr}
+.grid>div{padding:24px 25px}
+.grid>div:last-child{background:#f9fbff;border-left:1px solid var(--bd)}
+.route{display:flex;flex-wrap:wrap;align-items:center;color:#8796af;font-size:17px;margin:16px 0;gap:9px}
+.route b{font-size:14px;font-weight:650;background:#f0f4fb;color:#48618a;padding:8px 13px;border-radius:11px}
+.route b:first-child{background:#e4f7f1;color:#007254}
+.route b:last-child{background:var(--blue);color:white}
+.route strong{font-size:23px;font-weight:595;color:var(--ink,#1b2942);letter-spacing:-.03em}
+.grid p{font-size:14px;min-height:44px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.sheet{font:14px/1.65 Inter,sans-serif;background:white;border:1px solid var(--bd);padding:15px;border-radius:11px;box-shadow:0 2px 4px #17243e06;overflow-wrap:anywhere}
+.sheet b,.sheet span{display:block}
+.sheet span:first-of-type{color:var(--blue);font-size:10px;font-weight:675;letter-spacing:.09em;margin-bottom:9px}
+.sheet span:last-of-type{font-size:11px;color:#576782;margin-top:9px}
+.sheet b{font-size:12px;color:var(--mut);border-bottom:1px solid #e7ebf6;padding-bottom:8px;margin-bottom:9px}
+mark{color:#a34e00;background:#ffefce;padding:3px 4px;border-radius:4px}mark.after{background:#dcf6ea;color:#056743}
+.hint{padding:13px 16px;margin:20px 0 2px;background:#f1f6ff;color:#345991;font-size:13px;border-radius:10px}
+.snapshot{margin-top:15px;padding:15px 21px;background:white;border:1px solid var(--bd);border-radius:15px}
+summary{cursor:pointer;font-size:14px;font-weight:570}
+details code{display:block;margin:6px 0 12px}
+details p{font-size:13px;margin:12px 0}.hashes{padding:10px 0}
+:lang(zh-TW) .grid p{line-height:1.8}
+@media(max-width:920px){.hero{grid-template-columns:1fr;gap:16px}.grid{grid-template-columns:1fr}.grid>div:last-child{border:0;border-top:1px solid var(--bd)}.file{padding:13px}.file b{font-size:13px}.tabs{justify-self:start}}
+@media(max-width:675px){#strip{grid-template-columns:1fr 1fr;gap:8px}.file{padding:11px 12px}.file b{font-size:12px;margin:8px 0}.file code{font-size:10px}.file .doc{width:26px;height:30px;font-size:8px}.grid>div{padding:18px 15px}.pair{gap:8px}.sheet{padding:10px;font-size:13px}.route b{padding:6px 10px}.route{gap:6px}.snapshot{padding:14px}.grid p{font-size:13px}.hero .tabs button{padding:8px 10px}.hero{margin:22px 0 16px}.panel>.end{padding:14px 15px}nav>.tag{display:none}.sheet span:last-of-type{font-size:10px}.file .top{font-size:12px}.hero .tabs{gap:2px}}
+
+#editor{border-left:3px solid var(--blue)}
+#editor[hidden]{display:none}
+#editor summary{color:#2055bc}
+.controls{display:flex;gap:14px 30px;align-items:end;flex-wrap:wrap;margin:20px 0 12px}
+.controls b,.controls small{display:block}
+.controls b{font-size:14px;padding:7px 0}
+.controls small{margin-bottom:3px}
+#newRoom{width:86px;border:1px solid #adbfdc;border-radius:9px;padding:8px 12px;line-height:1.45}
+#newRoom:focus{outline:2px solid #3574ed}
+#edited{color:#994709;font-size:14px}
+.edit-result{color:#183456;border-top:1px solid var(--bd);margin-top:18px;padding:17px 0 0}
+.edit-result p{margin:9px 0}
+.edit-result code{color:#02634d}
+.edit-result .row{margin-top:14px;flex-wrap:wrap}
+@media(max-width:550px){.controls{gap:14px 18px}.controls>div:first-child{width:100%}.controls .primary{width:100%}}
+</style></head>
+<body><header><nav class="wrap"><div class="brand">@@ICON@@TidyStage</div><span class="subtitle" id="sub"></span><div class="grow"></div><span class="tag" id="lab"></span><button class="lang" id="lang">繁體中文</button></nav></header>
+<main>
+<div class="hero"><div><h1 id="question"></h1><p id="lead"></p></div><div class="tabs" id="cases"></div></div>
+<div id="strip"></div><div id="panel" class="panel"></div><details class="snapshot" id="editor" hidden><summary id="editTitle"></summary><div id="editBody"></div></details><div id="record"></div><footer><span id="foot"></span><button id="save"></button></footer>
+</main>
+<script type="application/json" id="proof">@@DATA@@</script>
+<script>
+"use strict";
+const $=s=>document.getElementById(s),data=JSON.parse($("proof").textContent);
+const en=new TextEncoder(),unpack=v=>Uint8Array.from(atob(v),x=>x.charCodeAt(0));
+const bytes=data.files.map(f=>unpack(f.body));
+let choice="A",num=2,tw=false,checks={A:null,B:null},hashes=[];
+const L=(a,b)=>tw?b:a, tag=i=>"#"+String(i).padStart(2,"0");
+const canonical=o=>JSON.stringify(o,Object.keys(o).sort());
+const sha=async input=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",input)),b=>b.toString(16).padStart(2,"0")).join("");
+const savedName=i=>data.histories.A[i].event.name;
+function dl(buf,name,type){
+ const url=URL.createObjectURL(new Blob([buf],{type})), a=document.createElement('a');
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function check(hist,receipt){
+ let head="0".repeat(64);const seen=new Map();
+ for(const [i,row] of hist.entries()){
+   const e=row.event;
+   if(e.previous!==head||e.type!=="tidystage.version.v1"||e.order!==i||e.content!==hashes[i]||e.name!==savedName(i)||seen.has(e.id))return false;
+   if(i===0){if(e.action!=="register"||e.parent!==null||e.sourceContent!==null||e.root!==e.id)return false}
+   else{
+     const parent=seen.get(e.parent);
+     if(!parent||parent.content!==e.sourceContent||parent.root!==e.root||!["copy","save_as"].includes(e.action))return false;
+     if(e.action==="copy"&&e.content!==parent.content)return false;
+   }
+   head=await sha(en.encode(canonical(e)));
+   if(row.digest!==head)return false;
+   seen.set(e.id,e)
+ }
+ return hist.length===4&&receipt.status===1&&"0x"+head===receipt.calldata;
+}
+async function verify(){
+ if(!globalThis.crypto?.subtle)return;
+ try{
+ hashes=await Promise.all(bytes.map(sha));
+ for(const k of ["A","B"])checks[k]=await check(data.histories[k],data.receipts[k]);
+ }catch{checks={A:false,B:false}}
+ render();
+}
+@@EDITOR@@
+function sheet(i,other,side){
+ const f=data.files[i],alt=data.files[other];
+ return `<div class="sheet"><b>${tag(i)} · ${bytes[i].length.toLocaleString('en')} B</b>${f.lines.map((s,j)=>`<span>${alt.lines[j]===s?s:`<mark class="${side}">${s}</mark>`}</span>`).join("")}</div>`;
+}
+function render(){
+ const active=document.activeElement?.closest?.("[data-mode],[data-file]");
+ const focus=active?.hasAttribute("data-mode")?'[data-mode="'+active.dataset.mode+'"]':active?'[data-file="'+active.dataset.file+'"]':null;
+ document.documentElement.lang=tw?"zh-TW":"en";
+ $("lang").textContent=L("繁體中文","English");$("sub").textContent=L("Version history","版本沿革");
+ $("lab").textContent=L("Four sample Word files","4 份 Word 範例檔案");
+ $("question").textContent=L("Which copy did you edit?","你改的是哪一份？");
+ $("lead").textContent=L("Two schedules are identical. Someone changes Room 204 to Room 206 and saves a new copy. Which schedule did they start from?","兩份課表的內容完全相同。有人將 204 教室改成 206 教室，再另存新檔。這次修改是從哪一份開始的？");
+ $("cases").innerHTML=[["none",L("Files only","只看檔案")],["A",L("History A","紀錄 A")],["B",L("History B","紀錄 B")]].map(([k,s])=>`<button data-mode="${k}" aria-pressed="${k===choice}">${s}</button>`).join("");
+ $("strip").innerHTML=data.files.map((f,i)=>`<button class="file" data-file="${i}" aria-pressed="${num===i}"><div class="top"><div class="doc">DOCX</div>${tag(i)}</div><b>${savedName(i)}</b><code class="${i<2?'same':''}">${(hashes[i]||data.histories.A[i].event.content).slice(0,13)}…</code></button>`).join("");
+ const hist=data.histories[choice],valid=!!hist&&checks[choice]===true,route=[];
+ if(valid){let node=hist[num].event;while(node){route.unshift(node.order);node=hist.find(r=>r.event.id===node.parent)?.event}}
+ const direct=route.at(-2);
+ const other=direct??(num===0?1:num===3?2:0);
+ const note= !hist?L("The numbers label samples. Names, dates and contents alone cannot establish who copied which file. The two possible histories produce exactly the same four documents.","編號只供辨識。單看檔名、日期與內容，無法認定誰複製了哪一份。切換紀錄 A 和 B，四份成品都會保持不變。"):
+ !valid?L("The source cannot be shown without a valid local check. Open this file in a browser with Web Crypto.","本機檢查尚未通過，無法顯示來源。請使用支援 Web Crypto 的瀏覽器開啟。"):
+ num===0?L("This is the first file registered in this experiment. We have no record of anything before it.","這是本次實驗最早登記的檔案。登記之前的沿革無從得知。"):
+ L(`This ${num===1?'copy':'revision'} came from ${tag(direct)} ${savedName(direct)}. The first registered file was #00 ${savedName(0)}.`,`這次${num===1?'複製':'修改'}的直接來源是 ${tag(direct)} ${savedName(direct)}。最早登記的是 #00 ${savedName(0)}。`);
+ const caption=valid?L('Recorded path','操作紀錄'):L("Source unknown","無法判定來源");
+ const diff=hashes.length===4?hashes[num]===hashes[other]:null;
+ $("panel").innerHTML=`<div class="end"><h2><span>${tag(num)}</span>　${savedName(num)}</h2><button id="doc">↓　${L('Save Word file','下載 Word 檔')}</button></div>
+ <div class="grid"><div><span class="tag ${valid?'green':'amber'}">${caption}</span>
+ <div class="route" id="route">${valid?route.map(i=>'<b>'+tag(i)+'</b>').join(" → "):'<strong>'+L("No verified parent","沒有可核對的直接來源")+'</strong>'}</div>
+ <p id="explain">${note}</p>
+ <div class="hint">${L("Try #02. Switch between History A and History B. Its parent changes, but the document and its digest stay the same.","選擇 #02，再切換紀錄 A 與 B。直接來源改變了，文件及 SHA-256 摘要卻完全相同。")}</div></div>
+ <div><div class="end"><h3>${L("Document comparison","文件比對")}</h3><small>${diff===null?L("Pending","待核對"):diff?L("Matching bytes","內容相同"):L("Different bytes","內容有差異")}</small></div>
+ <div class="pair">${sheet(other,num,"before")}${sheet(num,other,"after")}</div>
+ <small>${!valid||num===0?L("Comparison only. This does not establish origin.","僅供比對，兩者的來源關係未經證實。"):L('Source on the left, selected copy on the right.','左邊是直接來源，右邊是選取的檔案。')}</small></div></div>`;
+ $("doc").onclick=()=>dl(bytes[num],savedName(num),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+ showEditor(valid);
+ const rc=data.receipts[choice];
+ $("record").innerHTML=`<details class="snapshot"><summary>${L("Evidence","查驗依據")}　·　${!hist?"SHA-256":valid?L("Matches the saved test receipt","與測試交易紀錄相符"):L("Not verified","尚未通過驗證")}</summary>
+ <p>${L("File digest","檔案摘要")}</p><code>${hashes[num]||"—"}</code>
+ ${hist?`<p>${L("The browser recalculates all four file digests and the linked records. It compares the last digest to the saved transaction input from an isolated Ethereum test chain. No public network, independent timestamp or trusted signer is involved. A person who replaces this whole package can replace the evidence too.","瀏覽器會重新計算四份文件和各筆紀錄的摘要，再與本機 Ethereum 測試鏈的交易輸入比對。沒有使用公鏈、獨立時間戳記或受信任的簽署人。若整包資料被替換，隨附的證據也可能一起被換掉。")}</p><div class="hashes">${L("Event ID","紀錄識別碼")}<code>${hist[num].event.id}</code>${L("Direct source ID","直接來源識別碼")}<code>${hist[num].event.parent||"—"}</code>${L("First registered ID","最早登記的識別碼")}<code>${hist[num].event.root}</code>${L("Transaction input","交易輸入")}<code>${rc.calldata}</code>${L("Test transaction","測試交易")}<code>${rc.tx}</code></div>`:""}</details>`;
+ $("foot").textContent=L("Synthetic files only. The sample numbers do not represent creation dates.","僅使用模擬檔案。範例編號不代表建立時間。");
+ if(focus)document.querySelector(focus)?.focus({preventScroll:true});
+ $("save").textContent=L("Save both histories","下載兩組實驗紀錄");
+}
+$('cases').onclick=e=>{if(e.target.dataset.mode){choice=e.target.dataset.mode;render()}};
+$('strip').onclick=e=>{const b=e.target.closest('[data-file]');if(b){num=Number(b.dataset.file);render()}};
+$("lang").onclick=()=>{tw=!tw;render()};
+$("save").onclick=()=>dl(JSON.stringify({histories:data.histories,receipts:data.receipts},null,2),"TidyStage-Histories.json","application/json");
+render();verify();
+</script><template id="license">@@LICENSE@@</template></body></html>

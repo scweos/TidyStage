@@ -1,5 +1,12 @@
 # Changes
 
+## 0.4.0b1 · Versions
+
+- Track a selected local folder and its subfolders while TidyStage runs. Reopen the last enabled folder on launch.
+- Trace copies, edits and renames. Review possible Word and Excel sources separately from duplicate cleanup.
+- On macOS, opt into Finder copy IDs and reveal available versions in Finder.
+- Pause the observer or clear local history. [Storage and limits](docs/versions.md)
+
 ## 0.3.0rc2 · File comparison
 
 - Review matching files side by side and open a group to inspect its full SHA-256 digest.

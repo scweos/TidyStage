@@ -1,12 +1,30 @@
 # TidyStage
 
-**Find duplicate files, choose the copy to keep, and undo a batch of changes.**
+**A lightweight, open-source duplicate file finder with reversible cleanup.**
+
+TidyStage compares file sizes first, then checks matching candidates with SHA-256. Pick the copy you want to keep. Review each move before sending the others to a local holding folder. Undo the batch if you change your mind.
+
+**Staging keeps every copy on disk and frees no space.** Work on a backed-up local folder. File grouping and batch renaming are optional tools.
 
 [繁體中文（臺灣）](README.zh-TW.md) · [Recovery guide](docs/recovery.md) · [How the engine works](docs/engineering.md) · [Build and test](CONTRIBUTING.md) · [MIT](LICENSE)
+
+## Trace a revision
+
+Choose **Versions → Choose folder → Start tracking**. Continue working in Finder, Word or Excel. Open the revised file’s entry to see its likely source and first recorded file. Dashed lines mark uncertain links. File 0 is the earliest record available.
+
+On macOS, enable **Add Finder copy IDs** to distinguish identical copies. This writes a hidden attribute that may travel with the file. Tracking works without IDs. [Privacy, evidence and limits](docs/versions.md)
+
+![A Word revision, its source copy and the first recorded file](docs/versions-en.png)
+
+## Which copy should stay?
 
 Two files named `agenda.txt` give different room numbers. A third file, `welcome.txt`, matches one of them byte for byte. Which copy belongs in the course folder?
 
 **[Open the eight-file sample](docs/try.html)** · [Technical case study](docs/index.html)
+
+[Trace a Word revision](experiments/origin/index.html) · [How the sample histories work](experiments/origin/README.md)
+
+The browser experiment uses generated files. Desktop tracking runs separately.
 
 On the desktop, open TidyStage and choose **Try a sample**. It creates eight files in a temporary folder. Keep the attachment, stage the other copy, then choose **Undo**. TidyStage checks all eight paths and contents after the last undo.
 
@@ -14,7 +32,7 @@ On the desktop, open TidyStage and choose **Try a sample**. It creates eight fil
 
 ## Getting started
 
-This is the **0.3.0rc2 release candidate**. The desktop packages are local test builds. A public release is pending. If you received a package, use the instructions below. The app opens in English. Select **繁體中文** to switch to Traditional Chinese.
+This is the **0.4.0b1 desktop beta**. The desktop packages are local test builds. A public release is pending. If you received a package, use the instructions below. The app opens in English. Select **繁體中文** to switch to Traditional Chinese.
 
 | System | Open the application | Verification |
 | --- | --- | --- |

@@ -73,13 +73,22 @@ def render_ui():
             base64.b64encode((ROOT / "web/inter.woff2").read_bytes()).decode(),
         )
     )
+    css += (ui / "versions.css").read_text(encoding="utf8")
     page = (ui / "app.html").read_text(encoding="utf-8")
     for k, v in (
         ("CSS", css),
         ("SCENE", (ROOT / "web/landscape.svg").read_text(encoding="utf-8")),
         ("ART", (ROOT / "web/art.svg").read_text(encoding="utf-8")),
         ("LOGO", (DESK / "icon.svg").read_text(encoding="utf-8")),
-        ("JS", (ui / "app.js").read_text(encoding="utf-8")),
+        (
+            "JS",
+            (ui / "app.js")
+            .read_text(encoding="utf-8")
+            .replace(
+                'request("hello");',
+                (ui / "versions.js").read_text(encoding="utf8") + '\nrequest("hello");',
+            ),
+        ),
     ):
         page = page.replace("@@" + k + "@@", v)
     assert "@@" not in page and len(page.encode("utf-8")) < 1000000
@@ -94,7 +103,14 @@ def web():
             z.writestr(zipfile.ZipInfo(k), data, compress_type=zipfile.ZIP_DEFLATED)
 
         add("__main__.py", "from worker import main\nmain()\n")
-        add("worker.py", (DESK / "worker.py").read_bytes())
+        for module in (
+            "worker.py",
+            "versions.py",
+            "documents.py",
+            "macids.py",
+            "example.py",
+        ):
+            add(module, (DESK / module).read_bytes())
         for p in sorted((ROOT / "escape_file_tools").glob("*.py")):
             add("escape_file_tools/" + p.name, p.read_bytes())
 
@@ -140,8 +156,8 @@ def mac():
         CFBundlePackageType="APPL",
         CFBundleExecutable="TidyStage",
         CFBundleIconFile="AppIcon",
-        CFBundleVersion="3002",
-        CFBundleShortVersionString="0.3.0",
+        CFBundleVersion="4001",
+        CFBundleShortVersionString="0.4.0",
         CFBundleDevelopmentRegion="en",
         LSMinimumSystemVersion="12.0",
         NSHighResolutionCapable=True,
@@ -158,7 +174,7 @@ def mac():
     sign(core)
     modules = (
         "_bisect _blake2 _codecs_cn _codecs_hk _codecs_tw _contextvars _datetime _heapq "
-        "_json _md5 _multibytecodec _opcode _pickle _queue _random _sha1 _sha2 _sha3 _struct "
+        "_sqlite3 pyexpat _ctypes _elementtree _json _md5 _multibytecodec _opcode _pickle _queue _random _sha1 _sha2 _sha3 _struct "
         "array binascii fcntl grp math select termios unicodedata zlib"
     ).split()
     for mod in modules:
@@ -169,6 +185,10 @@ def mac():
         resources / "stdlib.zip", "w", compression=zipfile.ZIP_DEFLATED
     ) as z:
         folders = {
+            "sysconfig",
+            "sqlite3",
+            "ctypes",
+            "xml",
             "encodings",
             "collections",
             "importlib",
@@ -211,6 +231,8 @@ def mac():
         "Cocoa",
         "-framework",
         "WebKit",
+        "-framework",
+        "CoreServices",
         DESK / "mac/TidyStage.m",
         "-o",
         binary / "TidyStage",
@@ -366,7 +388,7 @@ def linux():
             tar.addfile(item, io.BytesIO(data))
     size = sum((len(data) + 1023) // 1024 for _, data, _ in items)
     control = f"""Package: tidystage
-Version: {VERSION.replace("rc", "~rc")}-1
+Version: {VERSION.replace("rc", "~rc").replace("b", "~b")}-1
 Section: utils
 Priority: optional
 Architecture: all

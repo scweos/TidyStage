@@ -42,3 +42,8 @@ These checks do not establish throughput, crash resilience on every filesystem, 
 The [standalone exercise](try.html) shares the desktop layout, keyboard controls and review dialog. Its [sample adapter](../web/trial.js) holds eight strings in memory. It groups them by byte length and compares SHA-256 digests using Web Crypto where available. A browser without Web Crypto can display precomputed digests for these fixed samples. The browser records simulated moves in a stack and checks the original names and contents after undo. Reload to start again.
 
 The sample adapter has no file picker, native worker or persistent journal. The [case study](index.html) compares a separate set of 22 predefined previews with output from the Python CLI. Those checks cover the recorded combinations only. They say nothing about custom rename inputs, file permissions or filesystem support.
+
+
+## Version history
+
+[Versions](versions.md) runs in a separate observer in the desktop worker. A folder scan yields a snapshot. The observer compares that snapshot against the last completed one, then commits new events and the current file index together in SQLite. It never returns move instructions. File changes do not relax the cleanup engine’s existing preview checks.

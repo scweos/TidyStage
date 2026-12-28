@@ -1,4 +1,5 @@
 #import <Cocoa/Cocoa.h>
+#import <CoreServices/CoreServices.h>
 #import <WebKit/WebKit.h>
 
 @interface Stage : NSObject <NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler,
@@ -9,9 +10,46 @@
 @property(strong) NSFileHandle *input;
 @property(strong) NSMutableData *buffer;
 @property BOOL testing, writing, loaded, quitting;
+@property FSEventStreamRef events;
+@property(copy) NSString *watched;
+- (void)push:(NSString *)line;
 @end
 
+// A stream only schedules a rescan. A create notification cannot tell us
+// which editor or source file produced an item. Never log its raw paths.
+static void folderChanged(ConstFSEventStreamRef stream, void *context, size_t count, void *paths,
+                          const FSEventStreamEventFlags flags[], const FSEventStreamEventId ids[]) {
+    Stage *app = (__bridge Stage *)context;
+    if (!app.quitting && app.events == stream)
+        [app push:@"F"];
+}
+
 @implementation Stage
+- (void)monitor:(NSString *)path {
+    if ([_watched isEqualToString:path])
+        return;
+    if (_events) {
+        FSEventStreamStop(_events);
+        FSEventStreamInvalidate(_events);
+        FSEventStreamRelease(_events);
+        _events = NULL;
+    }
+    _watched = [path copy];
+    if (!path.length || _testing)
+        return;
+    FSEventStreamContext ctx = {0, (__bridge void *)self, NULL, NULL, NULL};
+    _events = FSEventStreamCreate(
+        NULL, folderChanged, &ctx, (__bridge CFArrayRef) @[ path ], kFSEventStreamEventIdSinceNow,
+        0.16, kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagWatchRoot);
+    if (_events) {
+        FSEventStreamSetDispatchQueue(_events, dispatch_get_main_queue());
+        if (!FSEventStreamStart(_events)) {
+            FSEventStreamInvalidate(_events);
+            FSEventStreamRelease(_events);
+            _events = NULL; // The engine also checks periodically.
+        }
+    }
+}
 - (void)endTest:(BOOL)success {
     if (!_testing || _quitting)
         return;
@@ -57,7 +95,32 @@
                                                   length:size
                                                 encoding:NSUTF8StringEncoding];
         [_buffer replaceBytesInRange:NSMakeRange(0, size + 1) withBytes:NULL length:0];
-        if (![json hasPrefix:@"{\"kind\":\"progress\""])
+        if ([json hasPrefix:@"{\"kind\":\"locateFile\""]) {
+            NSDictionary *reply = [NSJSONSerialization
+                JSONObjectWithData:[json dataUsingEncoding:NSUTF8StringEncoding]
+                           options:0
+                             error:nil];
+            NSString *path = reply[@"path"];
+            if (!_testing && _watched.length && [path isKindOfClass:[NSString class]] &&
+                [path hasPrefix:[_watched stringByAppendingString:@"/"]] &&
+                [path.stringByResolvingSymlinksInPath isEqualToString:path] &&
+                [[NSFileManager defaultManager] fileExistsAtPath:path]) {
+                [[NSWorkspace sharedWorkspace]
+                    activateFileViewerSelectingURLs:@[ [NSURL fileURLWithPath:path] ]];
+            }
+            continue;
+        }
+        if ([json hasPrefix:@"{\"kind\":\"folder\""] || [json hasPrefix:@"{\"kind\":\"version"] ||
+            [json hasPrefix:@"{\"kind\":\"error\""]) {
+            NSDictionary *reply = [NSJSONSerialization
+                JSONObjectWithData:[json dataUsingEncoding:NSUTF8StringEncoding]
+                           options:0
+                             error:nil];
+            if (reply[@"recording"])
+                [self monitor:[reply[@"recording"] boolValue] ? reply[@"folder"] : @""];
+        }
+        if (![json hasPrefix:@"{\"kind\":\"progress\""] &&
+            ![json hasPrefix:@"{\"kind\":\"versionView\""])
             _writing = NO;
         if (json.length)
             [_view evaluateJavaScript:[NSString stringWithFormat:@"window.receive(%@)", json]
@@ -162,6 +225,8 @@
     _engine = [NSTask new];
     _engine.executableURL = [bundle URLForAuxiliaryExecutable:@"StageEngine"];
     _engine.currentDirectoryURL = bundle.resourceURL;
+    if (_testing)
+        _engine.environment = @{@"TIDYSTAGE_TEST" : @"1"};
     NSPipe *i = [NSPipe pipe], *o = [NSPipe pipe];
     _input = i.fileHandleForWriting;
     _engine.standardInput = i;
@@ -237,6 +302,7 @@
 }
 - (void)applicationWillTerminate:(NSNotification *)note {
     _quitting = YES;
+    [self monitor:@""];
     if (_engine.running) {
         [self push:@"C"];
         [_input closeFile];

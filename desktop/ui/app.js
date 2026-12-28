@@ -2,6 +2,9 @@
 const $ = (q) => document.querySelector(q),
   el = (id) => document.getElementById(id);
 const paths = {
+  versions:
+    "M6 8v8M7 12h6a5 5 0 0 0 5-5M9 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 19a3 3 0 1 1-6 0 3 3 0 0 1 6 0M21 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+  pause: "M8 5v14m8-14v14",
   equal: "M6 9h12M6 15h12",
   reset: "M3 10a9 9 0 1 1 2 8M3 3v7h7M12 7v6l3 1",
   fingerprint:
@@ -61,6 +64,7 @@ let tw = doc.lang === "zh-TW",
 const L = (en, tc) => (tw ? tc : en);
 const title = (k) =>
   ({
+    versions: L("File versions", "檔案版本"),
     dedup: L("Find duplicates", "找出重複檔案"),
     organize: L("Organize files", "分類整理"),
     rename: L("Batch rename", "批次重新命名"),
@@ -164,6 +168,10 @@ function reset() {
 }
 function issue(k) {
   const errors = {
+    versions: [
+      "Could not read local history. Check the folder and reopen TidyStage.",
+      "無法讀取本機紀錄。請確認資料夾後重新開啟 TidyStage。",
+    ],
     scope: [
       "Choose a smaller local working folder. Home, system, package and storage roots are protected.",
       "請在本機選擇要整理的子資料夾。為了保護檔案，無法直接選取個人專屬資料夾、系統資料夾、應用程式套件或整個磁碟區。",
@@ -225,7 +233,7 @@ function issue(k) {
       "請檢查預覽結果，並至少選取一個項目。",
     ],
     io: [
-      "The operation stopped. Check permissions, available storage and the last batch before retrying.",
+      "Check folder permissions and free space.",
       "操作已停止。請檢查權限、可用空間與上一批操作紀錄。",
     ],
     engine: [
@@ -245,10 +253,25 @@ window.receive = (m) => {
     meter(m);
     return;
   }
+  if (!trial && m.kind === "locateMiss") {
+    if (mode === "versions") {
+      problem = "missing";
+      render();
+      refreshHistory(true);
+    }
+    return;
+  }
+  if (!trial && m.kind === "versionView") return vreceive(m);
+  const operation = busy;
   busy = "";
   if (m.kind === "hello") {
     version = m.version;
     if (trial) return request("sample");
+    platform = m.system;
+    if (m.resume && auto) {
+      mode = "versions";
+      return request("resumeVersions");
+    }
     render();
     return;
   }
@@ -263,18 +286,36 @@ window.receive = (m) => {
       batches: m.batches,
       pending: m.pending,
       name: m.name,
+      exercise: !!m.exercise,
+      recording: !!m.recording,
     };
+  if (
+    !trial &&
+    ["versionPause", "versionStart", "versionClear"].includes(m.kind)
+  ) {
+    cleared = m.left || 0;
+    updateHistory(m.view);
+    return;
+  }
   if (m.kind === "folder") {
+    if (!trial) vreset();
     landing = false;
     reset();
     if (state.pending) mode = "undo";
+    if (mode === "versions") {
+      render();
+      return refreshHistory(true);
+    }
     if (mode === "dedup" || mode === "undo" || state.sample) preview();
     else render();
     return;
   }
   if (m.kind === "error") {
     reset();
+    if (operation === "resumeVersions" && !state) mode = "dedup";
     problem = m.code === "cancel" ? "" : m.code;
+    if (mode === "versions" && !vdata && state)
+      vdata = { issue: "history", items: [], trail: [], total: 0, count: 0 };
     render();
     return;
   }
@@ -296,6 +337,7 @@ window.receive = (m) => {
 };
 const tools = () => [
   ["dedup", L("Duplicates", "重複檔案")],
+  ...(trial ? [] : [["versions", L("Versions", "版本")]]),
   ["organize", L("Organize", "分類整理")],
   ["rename", L("Rename", "重新命名")],
   ["undo", L("Undo", "復原")],
@@ -315,7 +357,8 @@ function nav() {
           k,
           t,
           k,
-          k === mode ? "current" : "",
+          (k === mode ? "current " : "") +
+            (k === "versions" && state?.recording ? "running" : ""),
           `title="${title(k)}" aria-label="${title(k)}" aria-pressed="${k === mode}"`,
         ),
       )
@@ -334,23 +377,24 @@ function nav() {
 }
 function welcome() {
   const words = {
-    dedup: [
-      L("Keep the<br>right copy.", "找出重複檔案，<br>留下需要的那份。"),
+    versions: [
+      L("File history", "版本紀錄"),
       L(
-        "Compare files by content. Choose which copy stays in place and review every move before it happens.",
-        "比對檔案內容，選擇要保留的版本。每份檔案會移到哪裡，都能先看過再決定。",
+        "Choose a folder to track copies and edits.",
+        "選取資料夾，自動記錄複製與修改。",
       ),
     ],
-    organize: [
-      L("Sort by<br>file type.", "依檔案類型<br>分類整理。"),
-      explain("organize"),
+    dedup: [
+      L("Find duplicates", "找出重複檔案"),
+      L(
+        "Compare contents and choose which files to keep.",
+        "比對內容，選擇要保留的檔案。",
+      ),
     ],
-    rename: [
-      L("Rename files<br>in order.", "整批檔案，<br>依序命名。"),
-      explain("rename"),
-    ],
+    organize: [L("Organize files", "依類型分類"), explain("organize")],
+    rename: [L("Batch rename", "批次重新命名"), explain("rename")],
     undo: [
-      L("Restore your<br>last batch.", "復原上一次<br>整理的檔案。"),
+      L("Undo last batch", "復原上一批"),
       L(
         "Choose the folder you used before. Check the original paths and restore the latest batch together.",
         "選擇上次整理的資料夾。核對原始路徑後，就能整批復原。",
@@ -363,9 +407,11 @@ function welcome() {
     <div class="row">${trial ? "" : choose()}${resume ? button("resume", L("Resume", "繼續整理"), "arrow", "border") : ""}</div></div>
     <div class="illustration">${el("art").innerHTML}</div></div>
     ${
-      mode === "undo"
-        ? ""
-        : `<div class="practice"><div class="miniatures">${paper("agenda.txt")}${paper("rubric.csv")}</div>
+      mode === "versions"
+        ? `<div class="practice"><div class="miniatures">${paper("course.docx")}${paper("copy.docx")}</div><div class="grow"><h2>${L("Course files", "課程資料")}</h2><p>${L("Trace three Word files.", "查看三份 Word 檔的版本紀錄。")}</p></div>${sample()}</div>`
+        : mode === "undo"
+          ? ""
+          : `<div class="practice"><div class="miniatures">${paper("agenda.txt")}${paper("rubric.csv")}</div>
       <div class="grow"><h2>${L("Course handover", "課程資料交接")}</h2>
       <p>${L("Practice with 8 temporary files. Your own folders stay untouched.", "用 8 份暫存檔案試做，不會變更你的資料夾。")}</p></div>${sample()}</div>`
     }
@@ -456,12 +502,14 @@ function render() {
     ? `<div role="status" class="progress"><h2 id="phase"></h2><div class="meter" id="meter"></div><p id="amount"></p><p>${busy === "apply" ? L("Please keep this window open until the batch finishes.", "請等操作結束後再關閉視窗。") : L("Scanning leaves your files in place.", "目前僅預覽，檔案會留在原處。")}</p>${canStop ? button("cancel", L("Cancel scan", "取消掃描"), "", "border") : ""}</div>`
     : !state || landing
       ? notice() + welcome()
-      : card() +
-        notice() +
-        (mode === "undo" && !plan
-          ? `<div class="empty">${icon("undo", "large")}<h3>${state.batches ? L("Review the latest batch", "檢查最近一批操作") : L("No batches to undo", "沒有可復原的操作")}</h3><p>${L("History belongs to the selected folder. Completed batches are restored in reverse order.", "每個資料夾分別記錄操作，會從最近一次開始復原。")}</p>${state.batches ? button("preview", L("Preview undo", "預覽復原內容"), "undo", "primary") : ""}</div>`
-          : settings()) +
-        '<div id="table"></div>';
+      : mode === "versions"
+        ? notice() + versionsPage()
+        : card() +
+          notice() +
+          (mode === "undo" && !plan
+            ? `<div class="empty">${icon("undo", "large")}<h3>${state.batches ? L("Review the latest batch", "檢查最近一批操作") : L("No batches to undo", "沒有可復原的操作")}</h3><p>${L("History belongs to the selected folder. Completed batches are restored in reverse order.", "每個資料夾分別記錄操作，會從最近一次開始復原。")}</p>${state.batches ? button("preview", L("Preview undo", "預覽復原內容"), "undo", "primary") : ""}</div>`
+            : settings()) +
+          '<div id="table"></div>';
   el("content").innerHTML = '<div class="page">' + html + "</div>";
   el("content").scrollTop = 0;
   if (busy) meter();
@@ -601,6 +649,10 @@ const verb = () =>
         : L("Move files", "移動檔案");
 function footer() {
   const f = el("foot");
+  if (!busy && !landing && state && mode === "versions") {
+    f.innerHTML = versionFooter();
+    return;
+  }
   const toggle = $(".selecttoggle");
   if (toggle && plan) {
     const all = chosen.size === plan.moves.length;
@@ -625,6 +677,7 @@ function help() {
   panel.innerHTML = `<h2 id="title">TidyStage　${esc(version)}</h2>
  <h3>${L("Start with a working copy", "先準備工作副本")}</h3><p>${L("Choose a backed-up local folder. Avoid shared drives, live sync and simultaneous edits. A move requires hard links on one volume. Hidden entries, links and common application packages are skipped.", "請使用已備份的本機資料夾。避免使用共用磁碟、即時同步資料夾或同時編輯檔案。移動檔案時須支援同一磁碟區內的硬連結。程式會略過隱藏項目、連結及常見的應用程式套件。")}</p>
  <h3>${L("What gets saved", "儲存哪些資料")}</h3><p>${L("A preview leaves your files in place. Applying a batch records relative paths and SHA-256 digests under .tidystage in the selected folder. Duplicate copies stay in .tidystage/held and still take up space. Keep this folder private.", "預覽時不移動檔案。實際執行後，相對路徑與 SHA-256 摘要會記錄在所選資料夾的 .tidystage 內。重複副本存放在 .tidystage/held，仍會佔用空間。請勿分享這個資料夾。")}</p>
+ <h3>${L("Versions", "版本")}</h3><p>${L("One local folder at a time. Keep TidyStage open. A dashed line means a possible source. File 0 is the earliest entry we found. History contains no document backups.", "一次追蹤一個本機資料夾，請保持 TidyStage 開啟。虛線表示可能的來源。0 號是最早記錄的檔案。版本紀錄不含檔案備份。")}</p>
  <h3>${L("Recover a batch", "復原與中斷處理")}</h3><p>${L("Choose the same folder, then select Undo. An interrupted move can leave two links. If recovery stops, back up the entire folder including hidden items. Keep new work separate and consult your independent backup. Empty folders and history can remain after undo.", "選取同一個資料夾，再按「復原」。操作中斷可能讓同一檔案留下兩個硬連結。若無法復原，請先完整備份資料夾（含隱藏項目），另外保存新檔，再核對原先的備份。復原後可能會留下空資料夾與操作紀錄。")}</p>
  <div class="row end">${button("close", L("Close", "關閉"), "", "primary")}</div>`;
   panel.showModal();
@@ -695,6 +748,8 @@ document.addEventListener("click", (e) => {
     return submit("cancel");
   }
   if (busy) return;
+  if (!trial && /^v(locate|select|next|prev|start|pause|forget|clear)$/.test(g))
+    return vaction(g, b);
   if (g === "inventory" && trial) return trial.inventory();
   if (g === "back") {
     landing = true;
@@ -702,6 +757,10 @@ document.addEventListener("click", (e) => {
   }
   if (g === "resume") {
     landing = false;
+    if (mode === "versions") {
+      render();
+      return refreshHistory(true);
+    }
     if (!plan && !done && (mode === "dedup" || mode === "undo"))
       return preview();
     return render();
@@ -713,11 +772,24 @@ document.addEventListener("click", (e) => {
   }
   if (g === "choose") return trial ? trial.inventory() : submit("choose");
   if (g === "sample") {
+    if (mode === "versions") return request("versionSample");
     if (mode === "undo") mode = "dedup";
     prefs.dedup.recursive = true;
     return request("sample");
   }
+  if (g === "versions" && !trial) {
+    reset();
+    vreset();
+    mode = g;
+    if (state?.sample && !state?.exercise) return request("versionSample");
+    render();
+    return refreshHistory(true);
+  }
   if (g in prefs) {
+    if (state?.exercise) {
+      mode = g;
+      return request("sample");
+    }
     reset();
     mode = g;
     if (state && !landing && (g === "dedup" || g === "undo")) return preview();
@@ -767,6 +839,7 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("drop", (e) => e.preventDefault());
 window.addEventListener("dragover", (e) => e.preventDefault());
 window.selfRun = async () => {
+  if (!trial) auto = false;
   const until = async (f) => {
     for (let i = 0; i < 600; i++) {
       if (f()) return;
@@ -789,6 +862,15 @@ window.selfRun = async () => {
     await until(() => done?.verified === true);
     tap("lang");
     if (doc.lang !== "zh-TW") throw Error();
+    tap("versions");
+    await until(() => vdata?.items?.length === 3 && vdata?.trail?.length > 0);
+    const revision = vdata.items.find(
+      (x) => x.path === "Revised schedule.docx",
+    );
+    document.querySelector('[data-key="' + revision.id + '"]').click();
+    await until(() => vdata.trail.length === 3);
+    if (vdata.trail[2].path !== "Course plan.docx" || !vdata.possible)
+      throw Error("history");
     submit("test-pass");
   } catch (e) {
     submit("test-fail");

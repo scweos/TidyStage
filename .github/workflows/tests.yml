@@ -27,6 +27,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -B -m unittest discover -s tests -v
+      - name: Verify the offline Word history examples
+        run: python -B -m unittest discover -s experiments/origin -p test_origin.py -v
       - run: python -B -m tidystage demo
       - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.14'
         run: python -B tools/verify_roundtrip.py

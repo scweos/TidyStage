@@ -38,7 +38,7 @@ const dict={
  get:['Get the CLI','取得命令列工具'],base:['Based on','原始專案'],stage:['Simulate apply &amp; undo','模擬執行與復原'],
  verify:['Run all 22 checks','驗證全部 22 組'],
  skip:['Skip to demo','跳到互動示範'],top:['Overview','概覽'],demo:['Verification','驗證結果'],arch:['Architecture','技術架構'],priv:['Privacy','隱私保護'],
- save:['Download HTML','下載 HTML'],topic:['Desktop file manager','桌面檔案管理工具'],he:['v0.3.0rc2','候選版 0.3.0rc2'],
+ save:['Download HTML','下載 HTML'],topic:['Desktop file manager','桌面檔案管理工具'],he:['v0.4.0b1','測試版 0.4.0b1'],
  lead:['TidyStage compares files by content. Choose a copy to keep, review the moves and undo the whole batch. Try it with eight sample files.','TidyStage 會比對檔案內容。你可以指定要留下的版本，逐一確認移動位置，也能整批復原。先用 8 份範例檔案試試看。'],
  try:['Open sample','開啟範例'],git:['View source','檢視原始碼'],sheetlabel:['PREVIEW','預覽操作'],localio:['LOCAL I/O','本機讀寫'],
  demoK:['Content comparison','比對檔案內容'],demoH:['One digit changes the result','改一個數字，再比對一次'],count:['8 synthetic files','8 份範例檔案'],zip:['Sample ZIP','下載範例 ZIP'],
@@ -353,9 +353,9 @@ function excerpt(name,start,end,full=false){
 function showCode(){
  const [glyph,name,title,desc,a,b]=nodes()[picked];
  $$('[data-node]').forEach(n=>n.setAttribute('aria-pressed',n.dataset.node===picked));
- $('#codepanel').innerHTML=`<div class="source-head"><span class="mini">${picked}.py · L${a}–${b}</span><span class="mini">0.3.0rc2</span></div><h3>${title}</h3><p>${desc}</p>${excerpt(picked,a,b)}<button id="openpy" class="plain">${icon('code')}${L('Read full module','閱讀完整模組')}${icon('chev')}</button>`;
+ $('#codepanel').innerHTML=`<div class="source-head"><span class="mini">${picked}.py · L${a}–${b}</span><span class="mini">0.4.0b1</span></div><h3>${title}</h3><p>${desc}</p>${excerpt(picked,a,b)}<button id="openpy" class="plain">${icon('code')}${L('Read full module','閱讀完整模組')}${icon('chev')}</button>`;
  $('#openpy').onclick=()=>{
-  dialog(picked+'.py  /  0.3.0rc2',`<p>${L('Python source included offline.','本機內嵌的 Python 原始碼。')} </p>${excerpt(picked,1,undefined,true)}`);
+  dialog(picked+'.py  /  0.4.0b1',`<p>${L('Python source included offline.','本機內嵌的 Python 原始碼。')} </p>${excerpt(picked,1,undefined,true)}`);
  };
 }
 function cases(){
@@ -369,19 +369,19 @@ function cases(){
  $('#cases').innerHTML=items.map(([name,txt],i)=>`<details ${(was.length?was[i]:i===0)?'open':''}><summary>${name}${icon('plus')}</summary><p>${txt}</p></details>`).join('');
 }
 $('#about').onclick=()=>{
- const prov=L('TidyStage 0.3.0rc2 is a candidate based on Escape File Tools by scweos. Select a module in the architecture section to read the candidate source. The GitHub link below identifies the published baseline.','TidyStage 0.3.0rc2 是以 scweos 的 Escape File Tools 為基礎開發的候選版本。點選架構圖模組可閱讀本版原始碼，下方 GitHub 連結指向原專案基準版本。');
+ const prov=L('TidyStage 0.4.0b1 is a candidate based on Escape File Tools by scweos. Select a module in the architecture section to read the candidate source. The GitHub link below identifies the published baseline.','TidyStage 0.4.0b1 是以 scweos 的 Escape File Tools 為基礎開發的候選版本。點選架構圖模組可閱讀本版原始碼，下方 GitHub 連結指向原專案基準版本。');
  dialog(T('about'),`<p>${prov}</p><h4>${external(repo+'/tree/'+data.sha,'scweos / Escape-file-tools')}</h4><code class="hashid">${data.sha}</code><p>${L('All examples use synthetic data. Recorded Python results omit the machine-specific plan ID. The browser computes previews in JavaScript.','這裡只使用模擬資料。Python 實測紀錄已省略本機作業編號。網頁會用 JavaScript 即時重算預覽結果。')}</p><h4>TidyStage · MIT</h4><pre class="license">${esc(data.source.LICENSE)}</pre><h4>Inter · SIL Open Font License</h4><pre class="license">${esc(data.ofl)}</pre>`)
 };
 $('#desktop').onclick=()=>{
  const steps=L('Choose <b>Try a sample</b> to create eight temporary files. Select the copies to stage, review their destinations, then use <b>Undo</b> to check the original paths and contents.','按「試用範例」建立 8 份暫存檔案。選擇要暫存的副本，確認移動位置，再按「復原」核對原始路徑與檔案內容。');
  const status=L('The macOS app passed this recovery check on Apple silicon and under Rosetta. Windows and Linux packages still need native testing. The offline page itself only changes samples in memory.','macOS 版已在 Apple 晶片與 Rosetta 環境通過這項復原測試。Windows 與 Linux 安裝包仍待實機測試。離線網頁只會變更記憶體中的範例。');
- dialog('TidyStage · 0.3.0rc2',`<p>${steps}</p><img id="walk" alt="${L('Select, review, stage and restore two copies.','選取、檢查、暫存並復原兩份副本。')}" style="display:block;width:100%;max-width:635px;border:1px solid #d1ded8;border-radius:12px;margin:14px auto" src="data:image/gif;base64,${data.desktop}"><p>${status}</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button id="switchdiagram" class="btn small subtle">${L('See desktop architecture','查看桌面版架構')}</button><button id="nativedownload" class="btn small primary">${L('Download diagram','下載架構圖')}</button></div>`);
+ dialog('TidyStage · 0.4.0b1',`<p>${steps}</p><img id="walk" alt="${L('Select, review, stage and restore two copies.','選取、檢查、暫存並復原兩份副本。')}" style="display:block;width:100%;max-width:635px;border:1px solid #d1ded8;border-radius:12px;margin:14px auto" src="data:image/gif;base64,${data.desktop}"><p>${status}</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button id="switchdiagram" class="btn small subtle">${L('See desktop architecture','查看桌面版架構')}</button><button id="nativedownload" class="btn small primary">${L('Download diagram','下載架構圖')}</button></div>`);
  let view=false;
  $('#switchdiagram').onclick=()=>{view=!view;$('#walk').src=view?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data.native):'data:image/gif;base64,'+data.desktop;$('#switchdiagram').textContent=view?L('Watch walkthrough','觀看操作示範'):L('See desktop architecture','查看桌面版架構')};
  $('#nativedownload').onclick=()=>save(data.native,'image/svg+xml;charset=utf-8','TidyStage-Desktop.svg')
 };
 $('#getcli').onclick=()=>{
- dialog('TidyStage · 0.3.0rc2',`<p>${L('Download the self-contained Python application. Use a current Python 3 interpreter. Run this demo from the download folder to stage and restore disposable samples.','下載單一檔案 Python 程式。請使用較新的 Python 3，在下載資料夾執行下面的示範。程式只在暫存資料夾中建立、暫存並還原範例檔案。')}</p><button class="btn primary small" id="downloadpyz">${icon('download')}tidystage.pyz</button><h4>${L('Recorded demo run','內建示範實測輸出')}</h4><pre class="terminal"><span>$ python3 tidystage.pyz demo</span>\n\n${esc(data.cliDemo.trim())}</pre><p>${L('On Windows, use py in place of python3. Before working with real data, back up the directory and review the preview. Staging requires local hard-link support.','在 Windows 上可用 py 替代 python3。處理實際檔案前請先備份並核對預覽。暫存需要本機檔案系統支援硬連結。')}</p><div class="mini">SHA-256</div><code class="hashid">${data.binaryDigest}</code>`);
+ dialog('TidyStage · 0.4.0b1',`<p>${L('Download the self-contained Python application. Use a current Python 3 interpreter. Run this demo from the download folder to stage and restore disposable samples.','下載單一檔案 Python 程式。請使用較新的 Python 3，在下載資料夾執行下面的示範。程式只在暫存資料夾中建立、暫存並還原範例檔案。')}</p><button class="btn primary small" id="downloadpyz">${icon('download')}tidystage.pyz</button><h4>${L('Recorded demo run','內建示範實測輸出')}</h4><pre class="terminal"><span>$ python3 tidystage.pyz demo</span>\n\n${esc(data.cliDemo.trim())}</pre><p>${L('On Windows, use py in place of python3. Before working with real data, back up the directory and review the preview. Staging requires local hard-link support.','在 Windows 上可用 py 替代 python3。處理實際檔案前請先備份並核對預覽。暫存需要本機檔案系統支援硬連結。')}</p><div class="mini">SHA-256</div><code class="hashid">${data.binaryDigest}</code>`);
  $('#downloadpyz').onclick=()=>save(decode('pyz'),'application/octet-stream','tidystage.pyz');
 };
 $('#stage').onclick=()=>{
