@@ -1,4 +1,4 @@
-"""Local-only desktop engine. A native file chooser supplies the sole root.
+"""Local-only desktop engine. A native file chooser supplies each approved root.
 
 One UTF-8 line per command with a native-only D prefix or Q + JSON from the UI.
 Responses are ASCII JSON. No network. Only explicit version tracking stores folder history.
@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import stat
+import contextlib
 import sys
 import time
 from dataclasses import replace
@@ -17,10 +18,10 @@ from tempfile import TemporaryDirectory
 from threading import Event, Thread
 
 if __package__:
-    from .versions import Versions, HistoryError
+    from .versions import Versions, HistoryError, private_folder, plain, uid
     from .example import exercise
 else:
-    from versions import Versions, HistoryError
+    from versions import Versions, HistoryError, private_folder, plain, uid
     from example import exercise
 
 from escape_file_tools import __version__, journal
@@ -194,9 +195,59 @@ def issue(exc):
     return "refused"
 
 
+def read_pref(store, name, fallback):
+    try:
+        root = store.lstat()
+        path = store / name
+        if (
+            redirected(root)
+            or store.resolve() != store
+            or (
+                os.name == "posix"
+                and (root.st_uid != os.getuid() or root.st_mode & 0o077)
+            )
+            or not plain(path.lstat())
+            or path.stat().st_size > 262144
+        ):
+            return fallback
+        return json.loads(path.read_text("utf8"))
+    except (OSError, RuntimeError, ValueError):
+        return fallback
+
+
+def save_pref(store, name, value):
+    store.mkdir(mode=0o700, parents=True, exist_ok=True)
+    root = store.lstat()
+    if (
+        redirected(root)
+        or store.resolve() != store
+        or (os.name == "posix" and (root.st_uid != os.getuid() or root.st_mode & 0o077))
+    ):
+        raise HistoryError()
+    temp = store / (uid() + ".tmp")
+    fd = os.open(temp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf8") as out:
+            json.dump(value, out)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(temp, store / name)
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            temp.unlink()
+
+
+def overlaps(a, b):
+    return a == b or a in b.parents or b in a.parents
+
+
 class Session:
     def __init__(self, store=None):
-        self.store = store
+        self.store = store or private_folder()
+        self.pool = {}
+        self.refs = {}
+        self.restored = False
+        self.testing = store is None and bool(os.environ.get("TIDYSTAGE_TEST"))
         self.tracker = None
         self.exercise = False
         self.root = self.demo = self.identity = self.plan = None
@@ -204,7 +255,13 @@ class Session:
         self.settings = {}
 
     def close(self):
-        if self.tracker:
+        self.detach()
+        for t in self.pool.values():
+            t.close()
+        self.pool.clear()
+
+    def detach(self):
+        if self.tracker and self.pool.get(self.tracker.scope) is not self.tracker:
             self.tracker.close()
         self.tracker = None
         self.exercise = False
@@ -222,7 +279,7 @@ class Session:
         root = allowed(Path(folder))
         st = root.stat()
         journal.history(root)
-        self.close()
+        self.detach()
         self.demo, self.root = new_sample, root
         self.identity = st.st_dev, st.st_ino
         self.plan = None
@@ -239,14 +296,109 @@ class Session:
             )
             exercise(self.tracker)
         elif not new_sample:
-            self.tracker = Versions(root, ignored, self.store)
-            try:
-                if self.tracker.connect() and self.tracker.enabled:
-                    self.tracker.start(automatic=True)
-            except Exception:
-                self.tracker.enabled = False
-                self.tracker.issue = "history"
+            t = Versions(root, ignored, self.store)
+            self.tracker = self.pool.get(t.scope, t)
+            if self.tracker is t:
+                try:
+                    # A database outside the active list is history only.
+                    t.connect()
+                    t.enabled = False
+                except Exception:
+                    t.issue = "history"
         return self.state("folder")
+
+    def watched(self):
+        result = []
+        for key, root in self.refs.items():
+            t = self.pool.get(key)
+            result.append(
+                dict(
+                    key=key,
+                    name=root.name,
+                    path=str(root),
+                    active=bool(t and t.enabled),
+                    unavailable=not t or bool(t.issue),
+                )
+            )
+        return result
+
+    def update_list(self, refs):
+        save_pref(self.store, "folders.json", {k: str(p) for k, p in refs.items()})
+        self.refs = refs
+
+    def attach(self, key, root):
+        if key in self.pool:
+            t = self.pool[key]
+            t.check_root()
+            return t
+        if allowed(root) != root:
+            raise Problem("scope")
+        t = Versions(root, ignored, self.store)
+        if t.scope != key or any(overlaps(root, x.root) for x in self.pool.values()):
+            raise Problem("scope")
+        t.check_root()
+        try:
+            if not t.connect():
+                raise HistoryError()
+            if t.enabled:
+                if any(p.suffix == ".pending" for p in journal.history(root)):
+                    t.pause()
+                else:
+                    t.start(automatic=True)
+            self.pool[key] = t
+        except Exception:
+            t.close()
+            raise
+        return t
+
+    def restore(self):
+        if self.restored or self.testing:
+            return
+        self.restored = True
+        if os.path.lexists(self.store / "folders.json"):
+            data = read_pref(self.store, "folders.json", {})
+            if isinstance(data, dict):
+                for key, name in data.items():
+                    if (
+                        len(key) == 64
+                        and all(c in "0123456789abcdef" for c in key)
+                        and isinstance(name, str)
+                        and Path(name).is_absolute()
+                    ):
+                        self.refs[key] = Path(name)
+        else:
+            # v0.4 kept only the last selected root.
+            old = Versions.last(self.store)
+            if old:
+                try:
+                    previous = Versions(allowed(old), ignored, self.store)
+                    if previous.connect() and previous.enabled:
+                        self.refs[previous.scope] = old
+                    previous.close()
+                except Exception:
+                    pass
+        for key, root in self.refs.items():
+            # A disconnected volume must not disable other folders.
+            try:
+                self.attach(key, root)
+            except Exception:
+                continue
+
+    def forget(self, key):
+        if key not in self.refs:
+            raise Problem("scope")
+        t = self.pool.get(key)
+        if t:
+            t.pause()
+        self.update_list({k: p for k, p in self.refs.items() if k != key})
+        self.pool.pop(key, None)
+        if t and self.tracker is not t:
+            t.close()
+
+    def wake(self):
+        for t in self.pool.copy().values():
+            if t.enabled:
+                t.pulse.set()
 
     def state(self, kind, **more):
         pending = False
@@ -261,6 +413,7 @@ class Session:
             folder="" if self.demo or not self.root else str(self.root),
             sample=bool(self.demo),
             exercise=self.exercise,
+            watches=self.watched(),
             recording=bool(self.tracker and self.tracker.enabled),
             pending=pending,
             batches=batches,
@@ -320,25 +473,35 @@ class Session:
         if verb == "sample":
             return self.select()
         if verb == "hello":
-            return {
-                "kind": "hello",
-                "version": __version__,
-                "system": sys.platform,
-                "resume": bool(Versions.last(self.store))
-                if not os.environ.get("TIDYSTAGE_TEST")
-                else False,
-            }
+            self.restore()
+            return dict(
+                kind="hello",
+                version=__version__,
+                system=sys.platform,
+                resume=bool(self.refs),
+                watches=self.watched(),
+            )
         if verb == "resumeVersions":
-            root = Versions.last(self.store)
-            if self.root or not root or allowed(root) != root:
-                return {"kind": "dismiss"}
-            t = Versions(root, ignored, self.store)
-            try:
-                if not t.connect() or not t.enabled:
-                    return {"kind": "dismiss"}
-            finally:
-                t.close()
-            return self.select(root)
+            self.restore()
+            if not self.root and self.pool:
+                t = next(
+                    (t for t in self.pool.values() if t.enabled),
+                    next(iter(self.pool.values())),
+                )
+                return self.select(t.root)
+            return {"kind": "dismiss", "watches": self.watched()}
+        if verb == "watchList":
+            return {"kind": "watchList", "watches": self.watched()}
+        if verb in ("watchOpen", "watchRemove"):
+            key = q.get("key")
+            if not isinstance(key, str) or key not in self.refs:
+                raise Problem("scope")
+            if verb == "watchRemove":
+                if q.get("confirmed") is not True:
+                    raise Problem("confirm")
+                self.forget(key)
+                return {"kind": "watchList", "watches": self.watched()}
+            return self.select(self.attach(key, self.refs[key]).root)
         if verb == "versionSample":
             return self.select(exercise_mode=True)
         if verb == "versionView" and (
@@ -372,12 +535,29 @@ class Session:
                         raise Problem("confirm")
                     if any(p.suffix == ".pending" for p in journal.history(self.root)):
                         raise Problem("pending")
-                    t.start(markers=q.get("markers") is True)
+                    if any(
+                        k != t.scope and overlaps(self.root, p)
+                        for k, p in self.refs.items()
+                    ):
+                        raise Problem("overlap")
+                    t.check_root()
+                    t.connect(True)
+                    prior = self.refs
+                    self.update_list({t.scope: self.root, **prior})
+                    try:
+                        t.start(markers=q.get("markers") is True)
+                    except Exception:
+                        t.pause()
+                        self.update_list(prior)
+                        raise
+                    self.pool[t.scope] = t
                 if verb == "versionPause":
                     t.pause()
                 if verb == "versionClear":
                     if q.get("confirmed") is not True:
                         raise Problem("confirm")
+                    if t.scope in self.refs:
+                        self.forget(t.scope)
                     left = t.clear()
             contents = t.view(
                 q.get("selected"), q.get("search", ""), q.get("offset", 0)
@@ -421,12 +601,13 @@ class Session:
                     raise Problem("confirm")
                 chosen = [plan.moves[i] for i in sorted(selected)]
                 self.ensure()
-                if self.tracker:
-                    with self.tracker.lock:
-                        journal.apply(self.root, replace(plan, moves=chosen))
-                    self.tracker.pulse.set()
-                else:
+                # Do not let a parent observer index an intermediate move.
+                with contextlib.ExitStack() as locks:
+                    for t in self.pool.values():
+                        if overlaps(t.root, self.root):
+                            locks.enter_context(t.lock)
                     journal.apply(self.root, replace(plan, moves=chosen))
+                self.wake()
                 verified = False
                 if (
                     self.demo
@@ -498,9 +679,7 @@ def run(stream, send):
         for raw in stream:
             line = raw.decode("utf-8").rstrip("\r\n")
             if line == "F":
-                tracker = session.tracker
-                if tracker:
-                    tracker.pulse.set()
+                session.wake()
                 continue
             if line == "C":
                 stop.set()

@@ -265,7 +265,7 @@ class HistoryTest(unittest.TestCase):
         self.assertTrue(v["possible"])
         self.assertFalse(self.store.exists())
 
-    def test_folder_switch_stops_capture(self):
+    def test_folder_switch_preserves_capture(self):
         s = Session(self.store)
         self.addCleanup(s.close)
         s.select(self.folder)
@@ -274,7 +274,7 @@ class HistoryTest(unittest.TestCase):
         other = self.folder.parent / "Other"
         other.mkdir()
         s.select(other)
-        self.assertIsNone(t.thread)
+        self.assertTrue(t.thread.is_alive())
         self.assertFalse(s.tracker.enabled)
         self.assertTrue(
             s.command(dict(op="versionView", folder=str(self.folder)))["ignore"]
