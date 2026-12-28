@@ -11,7 +11,9 @@
 
 Build the universal app with `python3 -B tools/release/build.py mac`. Run `python3 -B tools/release/test_mac.py` to check a hidden launch, two active observers, closing the window, file changes and reopening. The test uses an isolated home and a probe built from the production window delegate. It does not register a login item. Build, mount and test the image with `python3 -B tools/release/dmg.py`.
 
-## Sign-off before a public release
+[Rehearse signing and prepare a Developer ID release](macos-signing.md) on the release Mac.
+
+## Sign-off before a binary release
 
 - [ ] On a clean Mac, install from the DMG and turn on Open at Login. Sign out and back in. Confirm the app starts in the menu bar with no window. Check a paused folder, turn off Open at Login and repeat. Confirm the disabled item stays off.
 

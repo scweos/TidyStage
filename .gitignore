@@ -220,3 +220,12 @@ __marimo__/
 # File history and staged copies are local to the working folder
 .tidystage/
 .DS_Store
+
+# Signing material stays outside version control
+*.p8
+*.p12
+*.pfx
+*.keychain*
+*.mobileprovision
+*.provisionprofile
+*.dmg

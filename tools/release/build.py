@@ -403,7 +403,7 @@ Architecture: all
 Maintainer: scweos <scweos@users.noreply.github.com>
 Installed-Size: {size}
 Depends: python3 (>= 3.9), python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1, fonts-dejavu-core
-Homepage: https://github.com/scweos/Escape-file-tools
+Homepage: https://github.com/scweos/TidyStage
 Description: Review and undo local file changes
  Preview duplicate groups, organize files, batch rename and undo the latest operation.
 """
