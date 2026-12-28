@@ -168,6 +168,10 @@ function reset() {
 }
 function issue(k) {
   const errors = {
+    overlap: [
+      "This folder overlaps a saved folder. Remove the other one first.",
+      "這個資料夾與清單中的資料夾重疊。請先從清單移除其中一個。",
+    ],
     versions: [
       "Could not read local history. Check the folder and reopen TidyStage.",
       "無法讀取本機紀錄。請確認資料夾後重新開啟 TidyStage。",
@@ -249,6 +253,22 @@ function issue(k) {
 }
 window.receive = (m) => {
   if (typeof m === "string") m = JSON.parse(m);
+  if (!trial && m.watches) {
+    watched = m.watches;
+    if (m.kind === "watchList") {
+      if (
+        state &&
+        state.recording &&
+        !watched.some((x) => x.active && x.path === state.folder)
+      ) {
+        state.recording = false;
+        if (vdata) vdata.active = false;
+        render();
+        refreshHistory(true);
+      }
+      return foldersPanel();
+    }
+  }
   if (m.kind === "progress") {
     meter(m);
     return;
@@ -314,7 +334,7 @@ window.receive = (m) => {
     reset();
     if (operation === "resumeVersions" && !state) mode = "dedup";
     problem = m.code === "cancel" ? "" : m.code;
-    if (mode === "versions" && !vdata && state)
+    if (mode === "versions" && !vdata && state && m.code !== "overlap")
       vdata = { issue: "history", items: [], trail: [], total: 0, count: 0 };
     render();
     return;
@@ -358,7 +378,9 @@ function nav() {
           t,
           k,
           (k === mode ? "current " : "") +
-            (k === "versions" && state?.recording ? "running" : ""),
+            (k === "versions" && !trial && watched.some((x) => x.active)
+              ? "running"
+              : ""),
           `title="${title(k)}" aria-label="${title(k)}" aria-pressed="${k === mode}"`,
         ),
       )
@@ -404,7 +426,7 @@ function welcome() {
   const resume = state && landing;
   return `<div class="welcome"><div class="intro">
     <div class="introcopy"><h1>${words[0]}</h1><p>${words[1]}</p>
-    <div class="row">${trial ? "" : choose()}${resume ? button("resume", L("Resume", "繼續整理"), "arrow", "border") : ""}</div></div>
+    <div class="row">${trial ? "" : choose()}${mode === "versions" && !trial ? folderButton() : ""}${resume ? button("resume", L("Resume", "繼續整理"), "arrow", "border") : ""}</div></div>
     <div class="illustration">${el("art").innerHTML}</div></div>
     ${
       mode === "versions"
@@ -748,6 +770,7 @@ document.addEventListener("click", (e) => {
     return submit("cancel");
   }
   if (busy) return;
+  if (!trial && g.startsWith("watch")) return watchAction(g, b);
   if (!trial && /^v(locate|select|next|prev|start|pause|forget|clear)$/.test(g))
     return vaction(g, b);
   if (g === "inventory" && trial) return trial.inventory();

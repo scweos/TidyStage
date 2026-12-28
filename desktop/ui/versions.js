@@ -247,7 +247,10 @@ function vtrace(v) {
 function versionsPage() {
   const v = vdata;
   if (!v || v.loading)
-    return `<div class="quiet" role="status">${icon("refresh")}${L("Reading files…", "正在讀取檔案…")}</div>`;
+    return (
+      folderButton() +
+      `<div class="quiet" role="status">${icon("refresh")}${L("Reading files…", "正在讀取檔案…")}</div>`
+    );
   const example = state.exercise;
   const start = `<div class="vstart">
     <div class="grow"><h3>${v.exists ? L("Tracking paused", "已暫停追蹤") : L("Track this folder", "追蹤這個資料夾")}</h3>
@@ -263,7 +266,7 @@ function versionsPage() {
     <div class="crumbs">${button("back", L("Home", "首頁"), "left", "back")}${icon("right")}<span class="truncate" title="${esc(state.folder)}">${example ? L("Sample", "範例") : esc(state.folder)}</span></div>
     <div class="row"><h1 class="truncate">${example ? L("Course files", "課程資料") : esc(state.name)}</h1>${v.active ? `<span class="recording"><i></i>${L("Tracking", "追蹤中")}</span>` : ""}</div>
     </div>
-    ${v.active ? button("vpause", L("Pause", "暫停"), "pause", "border") : ""}${button("choose", L("Change folder", "更換資料夾"), "folder", "border")}
+    ${v.active ? button("vpause", L("Pause", "暫停"), "pause", "border") : ""}${folderButton()}
     </div>`;
   const alerts = v.issue
     ? L(
@@ -315,3 +318,50 @@ document.addEventListener("input", (e) => {
   clearTimeout(delay);
   delay = setTimeout(() => refreshHistory(true), 140);
 });
+
+// Only the system picker may supply a new path. UI actions use stored IDs.
+let watched = [];
+function folderButton() {
+  return button(
+    "watchList",
+    L("Folders", "資料夾") +
+      (watched.length ? " · " + fmt(watched.length) : ""),
+    "folder",
+    "border",
+  );
+}
+function foldersPanel() {
+  const row = (
+    w,
+  ) => `<div class="watchrow"><button class="watchopen" data-go="watchOpen" data-token="${w.key}" title="${esc(w.path)}">
+ ${icon("folder")}<span class="grow"><b class="truncate">${esc(w.name)}</b><small class="truncate" dir="auto">${esc(w.path)}</small></span>
+ <span class="${w.active ? "recording" : "sub"}">${w.active ? "<i></i>" + L("Tracking", "追蹤中") : w.unavailable ? L("Unavailable", "無法開啟") : L("Paused", "已暫停")}</span>${icon("right")}</button>
+ ${button("watchForget", L("Remove", "移除"), "", "muted", `data-token="${w.key}"`)}</div>`;
+  panel.innerHTML = `<div class="row"><h2 class="grow" id="title">${L("Tracked folders", "追蹤的資料夾")}</h2>${button("watchAdd", L("Add folder", "加入資料夾"), "folder", "primary")}</div>
+ <div class="watchrows">${watched.length ? watched.map(row).join("") : "<p>" + L("Choose a folder, then select Start tracking.", "選取資料夾後，按「開始追蹤」。") + "</p>"}</div>
+ <div id="loginSlot"></div>
+ <div class="row end">${button("close", L("Done", "完成"), "", "border")}</div>`;
+  if (!panel.open) panel.showModal();
+}
+function watchAction(g, b) {
+  const key = b.dataset.token;
+  if (g === "watchList") return submit(JSON.stringify({ op: g }));
+  if (g === "watchAdd") {
+    panel.close();
+    mode = "versions";
+    return submit("choose");
+  }
+  const item = watched.find((x) => x.key === key);
+  if (!item) return;
+  if (g === "watchForget") {
+    panel.innerHTML = `<h2 id="title">${L("Remove from list?", "從清單移除？")}</h2><p>${esc(item.path)}</p><p>${L("Tracking stops. Your files and history stay in place.", "停止追蹤，保留檔案和版本紀錄。")}</p>
+   <div class="row end">${button("watchList", L("Cancel", "取消"), "", "border", "autofocus")}${button("watchRemove", L("Remove", "移除"), "", "primary", `data-token="${key}"`)}</div>`;
+  } else if (g === "watchRemove") {
+    b.disabled = true;
+    submit(JSON.stringify({ op: g, key, confirmed: true }));
+  } else if (g === "watchOpen") {
+    panel.close();
+    mode = "versions";
+    request(g, { key });
+  }
+}

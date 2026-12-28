@@ -359,3 +359,52 @@ nav .running:not(.current)::after {
   top: 4px;
   border-radius: 50%;
 }
+
+.watchrows {
+  margin: 22px 0;
+  max-height: 44vh;
+  overflow: auto;
+  border-block: 1px solid var(--line);
+}
+.watchrow,
+.watchopen {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.watchopen {
+  flex: 1;
+  text-align: left;
+  height: auto;
+  padding: 14px 6px;
+  white-space: nowrap;
+}
+.watchopen .grow {
+  min-width: 0;
+}
+.watchopen b,
+.watchopen small {
+  display: block;
+}
+.watchopen small {
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 2px;
+}
+.watchrow + .watchrow {
+  border-top: 1px solid var(--line);
+}
+.watchrow .muted {
+  font-size: 12px;
+}
+.watchrow .ico {
+  flex: none;
+}
+.watchrow .sub {
+  font-size: 12px;
+}
+.watchrows p {
+  padding: 10px 0;
+}
