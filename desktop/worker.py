@@ -6,10 +6,10 @@ Responses are ASCII JSON. No network. Only explicit version tracking stores fold
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import stat
-import contextlib
 import sys
 import time
 from dataclasses import replace
@@ -18,11 +18,11 @@ from tempfile import TemporaryDirectory
 from threading import Event, Thread
 
 if __package__:
-    from .versions import Versions, HistoryError, private_folder, plain, uid
     from .example import exercise
+    from .versions import HistoryError, Versions, plain, private_folder, uid
 else:
-    from versions import Versions, HistoryError, private_folder, plain, uid
     from example import exercise
+    from versions import HistoryError, Versions, plain, private_folder, uid
 
 from escape_file_tools import __version__, journal
 from escape_file_tools.dedup import find_duplicates
@@ -472,10 +472,10 @@ class Session:
         verb = q.get("op")
         if verb == "sample":
             return self.select()
-        if verb == "hello":
+        if verb in ("hello", "boot"):
             self.restore()
             return dict(
-                kind="hello",
+                kind=verb,
                 version=__version__,
                 system=sys.platform,
                 resume=bool(self.refs),

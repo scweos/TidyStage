@@ -1,9 +1,12 @@
 #import <Cocoa/Cocoa.h>
+#import <ServiceManagement/ServiceManagement.h>
+
+#define T(en, tw, fr, uk) (@[ en, tw, fr, uk ][_language])
 #import <CoreServices/CoreServices.h>
 #import <WebKit/WebKit.h>
 
 @interface Stage : NSObject <NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler,
-                             WKNavigationDelegate>
+                             WKNavigationDelegate, NSMenuDelegate>
 @property(strong) NSWindow *win;
 @property(strong) WKWebView *view;
 @property(strong) NSTask *engine;
@@ -11,7 +14,9 @@
 @property(strong) NSMutableData *buffer;
 @property BOOL testing, writing, loaded, quitting;
 @property FSEventStreamRef events;
-@property(copy) NSString *watched;
+@property(copy) NSArray<NSString *> *watched;
+@property(strong) NSStatusItem *status;
+@property NSUInteger language;
 - (void)push:(NSString *)line;
 @end
 
@@ -25,8 +30,8 @@ static void folderChanged(ConstFSEventStreamRef stream, void *context, size_t co
 }
 
 @implementation Stage
-- (void)monitor:(NSString *)path {
-    if ([_watched isEqualToString:path])
+- (void)monitor:(NSArray<NSString *> *)paths {
+    if ([_watched isEqualToArray:paths])
         return;
     if (_events) {
         FSEventStreamStop(_events);
@@ -34,13 +39,13 @@ static void folderChanged(ConstFSEventStreamRef stream, void *context, size_t co
         FSEventStreamRelease(_events);
         _events = NULL;
     }
-    _watched = [path copy];
-    if (!path.length || _testing)
+    _watched = [paths copy];
+    if (!paths.count || _testing)
         return;
     FSEventStreamContext ctx = {0, (__bridge void *)self, NULL, NULL, NULL};
     _events = FSEventStreamCreate(
-        NULL, folderChanged, &ctx, (__bridge CFArrayRef) @[ path ], kFSEventStreamEventIdSinceNow,
-        0.16, kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagWatchRoot);
+        NULL, folderChanged, &ctx, (__bridge CFArrayRef)paths, kFSEventStreamEventIdSinceNow, 0.16,
+        kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagWatchRoot);
     if (_events) {
         FSEventStreamSetDispatchQueue(_events, dispatch_get_main_queue());
         if (!FSEventStreamStart(_events)) {
@@ -69,9 +74,13 @@ static void folderChanged(ConstFSEventStreamRef stream, void *context, size_t co
         return;
     }
     NSAlert *a = [NSAlert new];
-    a.messageText = @"TidyStage could not continue.";
-    a.informativeText = @"Keep the folder and its hidden history intact. Reopen TidyStage and "
-                        @"review the latest batch before retrying.";
+    a.messageText = T(@"TidyStage stopped.", @"TidyStage 已停止。", @"TidyStage s’est arrêté.",
+                      @"TidyStage зупинено.");
+    a.informativeText =
+        T(@"Keep the folder intact. Reopen TidyStage and review the last batch.",
+          @"請保留原資料夾，重新開啟 TidyStage 後檢查上一批操作。",
+          @"Conservez le dossier intact. Rouvrez TidyStage et vérifiez le dernier lot.",
+          @"Залиште папку без змін. Відкрийте TidyStage і перевірте останню операцію.");
     [a runModal];
     [NSApp terminate:nil];
 }
@@ -101,8 +110,15 @@ static void folderChanged(ConstFSEventStreamRef stream, void *context, size_t co
                            options:0
                              error:nil];
             NSString *path = reply[@"path"];
-            if (!_testing && _watched.length && [path isKindOfClass:[NSString class]] &&
-                [path hasPrefix:[_watched stringByAppendingString:@"/"]] &&
+            BOOL inside = NO;
+            if ([path isKindOfClass:NSString.class])
+                for (NSString *root in _watched) {
+                    if ([path hasPrefix:[root stringByAppendingString:@"/"]]) {
+                        inside = YES;
+                        break;
+                    }
+                }
+            if (!_testing && inside &&
                 [path.stringByResolvingSymlinksInPath isEqualToString:path] &&
                 [[NSFileManager defaultManager] fileExistsAtPath:path]) {
                 [[NSWorkspace sharedWorkspace]
@@ -110,18 +126,25 @@ static void folderChanged(ConstFSEventStreamRef stream, void *context, size_t co
             }
             continue;
         }
-        if ([json hasPrefix:@"{\"kind\":\"folder\""] || [json hasPrefix:@"{\"kind\":\"version"] ||
-            [json hasPrefix:@"{\"kind\":\"error\""]) {
+        if (![json hasPrefix:@"{\"kind\":\"progress\""]) {
             NSDictionary *reply = [NSJSONSerialization
                 JSONObjectWithData:[json dataUsingEncoding:NSUTF8StringEncoding]
                            options:0
                              error:nil];
-            if (reply[@"recording"])
-                [self monitor:[reply[@"recording"] boolValue] ? reply[@"folder"] : @""];
+            if ([reply[@"watches"] isKindOfClass:NSArray.class]) {
+                NSMutableArray *paths = [NSMutableArray array];
+                for (NSDictionary *entry in reply[@"watches"])
+                    if ([entry[@"active"] boolValue])
+                        [paths addObject:entry[@"path"]];
+                [self monitor:paths];
+            }
+            if ([reply[@"locale"] isKindOfClass:NSString.class])
+                [self useLanguage:reply[@"locale"]];
+            if ([reply[@"kind"] isEqual:@"boot"])
+                continue;
+            if ([reply[@"kind"] isEqual:@"done"] || [reply[@"kind"] isEqual:@"error"])
+                _writing = NO;
         }
-        if (![json hasPrefix:@"{\"kind\":\"progress\""] &&
-            ![json hasPrefix:@"{\"kind\":\"versionView\""])
-            _writing = NO;
         if (json.length)
             [_view evaluateJavaScript:[NSString stringWithFormat:@"window.receive(%@)", json]
                     completionHandler:nil];
@@ -155,6 +178,14 @@ static void folderChanged(ConstFSEventStreamRef stream, void *context, size_t co
     if (!msg.frameInfo.mainFrame || ![msg.body isKindOfClass:[NSString class]])
         return;
     NSString *s = msg.body;
+    if ([s isEqual:@"loginState"]) {
+        [self sendLoginState:self.loginState];
+        return;
+    }
+    if ([s isEqual:@"loginToggle"]) {
+        [self toggleLogin:nil];
+        return;
+    }
     if ([s isEqual:@"choose"]) {
         [self choose];
         return;
@@ -183,6 +214,7 @@ static void folderChanged(ConstFSEventStreamRef stream, void *context, size_t co
 }
 - (void)webView:(WKWebView *)w didFinishNavigation:(WKNavigation *)n {
     _loaded = YES;
+    [self sendLoginState:self.loginState];
     if (_testing)
         [w evaluateJavaScript:@"void window.selfRun()"
             completionHandler:^(id result, NSError *err) {
@@ -193,33 +225,184 @@ static void folderChanged(ConstFSEventStreamRef stream, void *context, size_t co
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)webView {
     [self reportFailure];
 }
-- (void)applicationDidFinishLaunching:(NSNotification *)note {
-    _testing = [NSProcessInfo.processInfo.arguments containsObject:@"--self-test"];
+- (void)show:(id)sender {
+    [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+    if (_win.miniaturized)
+        [_win deminiaturize:nil];
+    [_win makeKeyAndOrderFront:nil];
+    [NSApp activateIgnoringOtherApps:YES];
+}
+- (void)manage:(id)sender {
+    [self show:sender];
+    [_view evaluateJavaScript:@"if (!busy && !panel.open) submit(JSON.stringify({op:'watchList'}))"
+            completionHandler:nil];
+}
+- (BOOL)applicationShouldHandleReopen:(NSApplication *)app hasVisibleWindows:(BOOL)visible {
+    [self show:nil];
+    return NO;
+}
+- (NSString *)loginState {
+    if (@available(macOS 13.0, *)) {
+        switch (SMAppService.mainAppService.status) {
+        case SMAppServiceStatusEnabled:
+            return @"on";
+        case SMAppServiceStatusRequiresApproval:
+            return @"approve";
+        default:
+            break;
+        }
+        NSString *parent = NSBundle.mainBundle.bundlePath.stringByDeletingLastPathComponent;
+        if (![parent isEqual:@"/Applications"] &&
+            ![parent isEqual:[NSHomeDirectory() stringByAppendingPathComponent:@"Applications"]])
+            return @"install";
+        return @"off";
+    }
+    return @"unsupported";
+}
+- (void)sendLoginState:(NSString *)status {
+    if (_loaded)
+        [_view evaluateJavaScript:[NSString stringWithFormat:@"window.setLogin?.('%@')", status]
+                completionHandler:nil];
+}
+- (void)applicationDidBecomeActive:(NSNotification *)n {
+    [self sendLoginState:self.loginState];
+}
+- (void)toggleLogin:(id)sender {
+    if (_testing)
+        return;
+    if (@available(macOS 13.0, *)) {
+        NSString *status = self.loginState;
+        if ([status isEqual:@"approve"]) {
+            [SMAppService openSystemSettingsLoginItems];
+        } else if ([status isEqual:@"off"] || [status isEqual:@"on"]) {
+            NSError *err = nil;
+            SMAppService *app = SMAppService.mainAppService;
+            BOOL ok = [status isEqual:@"on"] ? [app unregisterAndReturnError:&err]
+                                             : [app registerAndReturnError:&err];
+            if (!ok) {
+                [self show:nil];
+                NSAlert *alert = [NSAlert alertWithError:err];
+                [alert beginSheetModalForWindow:_win completionHandler:nil];
+            } else if ([self.loginState isEqual:@"approve"]) {
+                [SMAppService openSystemSettingsLoginItems];
+            }
+        }
+    }
+    [self sendLoginState:self.loginState];
+}
+- (void)menuNeedsUpdate:(NSMenu *)menu {
+    [menu removeAllItems];
+    NSMenuItem * (^add)(NSString *, SEL) = ^NSMenuItem *(NSString *title, SEL action) {
+      NSMenuItem *item = [menu addItemWithTitle:title action:action keyEquivalent:@""];
+      item.target = self;
+      return item;
+    };
+    add(T(@"Open TidyStage", @"開啟 TidyStage", @"Ouvrir TidyStage", @"Відкрити TidyStage"),
+        @selector(show:));
+    add([NSString stringWithFormat:@"%@  ·  %lu",
+                                   T(@"Tracking", @"追蹤中", @"Suivi en cours", @"Відстеження"),
+                                   (unsigned long)_watched.count],
+        @selector(manage:));
+    add(T(@"Manage Folders…", @"管理資料夾…", @"Gérer les dossiers…", @"Керувати папками…"),
+        @selector(manage:));
+    [menu addItem:[NSMenuItem separatorItem]];
+    NSString *state = self.loginState;
+    NSString *title =
+        T(@"Open at Login", @"登入時開啟", @"Ouvrir à la connexion", @"Запускати після входу");
+    if ([state isEqual:@"approve"])
+        title = T(@"Allow in System Settings…", @"在「系統設定」中允許…",
+                  @"Autoriser dans Réglages Système…", @"Дозволити в параметрах системи…");
+    if ([state isEqual:@"install"])
+        title = T(@"Move to Applications to enable login", @"請先移至「應用程式」",
+                  @"Placer dans Applications pour activer", @"Спершу перемістіть у «Програми»");
+    NSMenuItem *login = add(title, @selector(toggleLogin:));
+    login.state = [state isEqual:@"on"] ? NSControlStateValueOn : NSControlStateValueOff;
+    login.enabled = ![state isEqual:@"install"] && ![state isEqual:@"unsupported"];
+    [menu addItem:[NSMenuItem separatorItem]];
+    add(T(@"Quit TidyStage", @"結束 TidyStage", @"Quitter TidyStage", @"Завершити TidyStage"),
+        @selector(terminate:))
+        .target = NSApp;
+}
+- (void)installStatusItem {
+    _status = [NSStatusBar.systemStatusBar statusItemWithLength:NSSquareStatusItemLength];
+    NSImage *symbol = [NSImage imageWithSystemSymbolName:@"square.stack.3d.up"
+                                accessibilityDescription:@"TidyStage"];
+    symbol.template = YES;
+    _status.button.image = symbol;
+    _status.button.toolTip = @"TidyStage";
+    NSMenu *menu = [NSMenu new];
+    menu.delegate = self;
+    menu.autoenablesItems = NO;
+    _status.menu = menu;
+}
+- (void)useLanguage:(NSString *)code {
+    NSUInteger index = [@[ @"en-US", @"zh-TW", @"fr-FR", @"uk-UA" ] indexOfObject:code];
+    if (index == NSNotFound || _language == index)
+        return;
+    _language = index;
+    [self mainMenu];
+}
+- (void)mainMenu {
     NSMenu *bar = [NSMenu new];
     [NSApp setMainMenu:bar];
     NSMenuItem *app = [bar addItemWithTitle:@"TidyStage" action:nil keyEquivalent:@""];
     app.submenu = [[NSMenu alloc] initWithTitle:@"TidyStage"];
-    [app.submenu addItemWithTitle:@"About TidyStage"
+    [app.submenu addItemWithTitle:T(@"About TidyStage", @"關於 TidyStage", @"À propos de TidyStage",
+                                    @"Про TidyStage")
                            action:@selector(orderFrontStandardAboutPanel:)
                     keyEquivalent:@""];
     [app.submenu addItem:[NSMenuItem separatorItem]];
-    [app.submenu addItemWithTitle:@"Hide TidyStage" action:@selector(hide:) keyEquivalent:@"h"];
-    [app.submenu addItemWithTitle:@"Quit TidyStage"
+    [app.submenu addItemWithTitle:T(@"Hide TidyStage", @"隱藏 TidyStage", @"Masquer TidyStage",
+                                    @"Сховати TidyStage")
+                           action:@selector(hide:)
+                    keyEquivalent:@"h"];
+    [app.submenu addItemWithTitle:T(@"Quit TidyStage", @"結束 TidyStage", @"Quitter TidyStage",
+                                    @"Завершити TidyStage")
                            action:@selector(terminate:)
                     keyEquivalent:@"q"];
-    NSMenuItem *edit = [bar addItemWithTitle:@"Edit" action:nil keyEquivalent:@""];
-    edit.submenu = [[NSMenu alloc] initWithTitle:@"Edit"];
-    [edit.submenu addItemWithTitle:@"Undo Typing" action:@selector(undo:) keyEquivalent:@"z"];
-    [edit.submenu addItemWithTitle:@"Cut" action:@selector(cut:) keyEquivalent:@"x"];
-    [edit.submenu addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
-    [edit.submenu addItemWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@"v"];
-    [edit.submenu addItemWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];
-    NSMenuItem *wind = [bar addItemWithTitle:@"Window" action:nil keyEquivalent:@""];
-    wind.submenu = [[NSMenu alloc] initWithTitle:@"Window"];
-    [wind.submenu addItemWithTitle:@"Minimize"
+    NSMenuItem *edit = [bar addItemWithTitle:T(@"Edit", @"編輯", @"Édition", @"Редагування")
+                                      action:nil
+                               keyEquivalent:@""];
+    edit.submenu = [[NSMenu alloc] initWithTitle:T(@"Edit", @"編輯", @"Édition", @"Редагування")];
+    [edit.submenu
+        addItemWithTitle:T(@"Undo Typing", @"還原輸入", @"Annuler la saisie", @"Скасувати введення")
+                  action:@selector(undo:)
+           keyEquivalent:@"z"];
+    [edit.submenu addItemWithTitle:T(@"Cut", @"剪下", @"Couper", @"Вирізати")
+                            action:@selector(cut:)
+                     keyEquivalent:@"x"];
+    [edit.submenu addItemWithTitle:T(@"Copy", @"拷貝", @"Copier", @"Копіювати")
+                            action:@selector(copy:)
+                     keyEquivalent:@"c"];
+    [edit.submenu addItemWithTitle:T(@"Paste", @"貼上", @"Coller", @"Вставити")
+                            action:@selector(paste:)
+                     keyEquivalent:@"v"];
+    [edit.submenu addItemWithTitle:T(@"Select All", @"全選", @"Tout sélectionner", @"Вибрати все")
+                            action:@selector(selectAll:)
+                     keyEquivalent:@"a"];
+    NSMenuItem *wind = [bar addItemWithTitle:T(@"Window", @"視窗", @"Fenêtre", @"Вікно")
+                                      action:nil
+                               keyEquivalent:@""];
+    wind.submenu = [[NSMenu alloc] initWithTitle:T(@"Window", @"視窗", @"Fenêtre", @"Вікно")];
+    [wind.submenu addItemWithTitle:T(@"Minimize", @"縮到最小", @"Réduire", @"Згорнути")
                             action:@selector(performMiniaturize:)
                      keyEquivalent:@"m"];
-    [wind.submenu addItemWithTitle:@"Close" action:@selector(performClose:) keyEquivalent:@"w"];
+    [wind.submenu addItemWithTitle:T(@"Close", @"關閉", @"Fermer", @"Закрити")
+                            action:@selector(performClose:)
+                     keyEquivalent:@"w"];
+}
+- (void)applicationDidFinishLaunching:(NSNotification *)note {
+    _testing = [NSProcessInfo.processInfo.arguments containsObject:@"--self-test"];
+
+    NSAppleEventDescriptor *event = NSAppleEventManager.sharedAppleEventManager.currentAppleEvent;
+    BOOL atLogin = (event.eventID == kAEOpenApplication &&
+                    ([event paramDescriptorForKeyword:keyAEPropData].enumCodeValue ==
+                         keyAELaunchedAsLogInItem ||
+                     [event paramDescriptorForKeyword:keyAELaunchedAsLogInItem].booleanValue)) ||
+                   [NSProcessInfo.processInfo.arguments containsObject:@"--background"];
+    [self mainMenu];
+    if (!_testing)
+        [self installStatusItem];
     _buffer = [NSMutableData data];
     NSBundle *bundle = NSBundle.mainBundle;
     _engine = [NSTask new];
@@ -253,6 +436,9 @@ static void folderChanged(ConstFSEventStreamRef stream, void *context, size_t co
         [self reportFailure];
         return;
     }
+    // Restore observers even when WebKit defers loading a hidden view.
+    if (!_testing)
+        [self push:@"Q{\"op\":\"boot\"}"];
     WKWebViewConfiguration *conf = [WKWebViewConfiguration new];
     conf.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore;
     [conf.userContentController addScriptMessageHandler:self name:@"stage"];
@@ -280,8 +466,8 @@ static void folderChanged(ConstFSEventStreamRef stream, void *context, size_t co
     }
     [_view loadHTMLString:page baseURL:nil];
     if (!_testing) {
-        [_win makeKeyAndOrderFront:nil];
-        [NSApp activateIgnoringOtherApps:YES];
+        if (!atLogin)
+            [self show:nil];
     } else {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 35 * NSEC_PER_SEC),
                        dispatch_get_main_queue(), ^{
@@ -292,20 +478,25 @@ static void folderChanged(ConstFSEventStreamRef stream, void *context, size_t co
 - (BOOL)windowShouldClose:(NSWindow *)w {
     if (_writing)
         NSBeep();
-    return !_writing;
+    else {
+        [_win orderOut:nil];
+        [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
+    }
+    return NO;
 }
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)app {
     return _writing ? NSTerminateCancel : NSTerminateNow;
 }
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)app {
-    return YES;
+    return NO;
 }
 - (void)applicationWillTerminate:(NSNotification *)note {
     _quitting = YES;
-    [self monitor:@""];
+    [self monitor:@[]];
     if (_engine.running) {
         [self push:@"C"];
         [_input closeFile];
+        [_engine waitUntilExit];
     }
 }
 @end
@@ -313,10 +504,7 @@ int main(int argc, const char *argv[]) {
     @autoreleasepool {
         Stage *stage = [Stage new];
         [NSApplication sharedApplication];
-        [NSApp
-            setActivationPolicy:[NSProcessInfo.processInfo.arguments containsObject:@"--self-test"]
-                                    ? NSApplicationActivationPolicyAccessory
-                                    : NSApplicationActivationPolicyRegular];
+        [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
         NSApp.delegate = stage;
         [NSApp run];
     }

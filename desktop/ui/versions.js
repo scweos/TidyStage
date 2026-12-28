@@ -342,9 +342,14 @@ function foldersPanel() {
  <div id="loginSlot"></div>
  <div class="row end">${button("close", L("Done", "完成"), "", "border")}</div>`;
   if (!panel.open) panel.showModal();
+  if (platform === "darwin") {
+    window.setLogin(loginMode);
+    submit("loginState");
+  }
 }
 function watchAction(g, b) {
   const key = b.dataset.token;
+  if (g === "watchLogin" && platform === "darwin") return submit("loginToggle");
   if (g === "watchList") return submit(JSON.stringify({ op: g }));
   if (g === "watchAdd") {
     panel.close();
@@ -365,3 +370,28 @@ function watchAction(g, b) {
     request(g, { key });
   }
 }
+
+let loginMode = "";
+window.setLogin = (value) => {
+  loginMode = value;
+  const target = el("loginSlot");
+  if (!target || platform !== "darwin") return;
+  const message =
+    {
+      install: L(
+        "Move TidyStage to Applications and reopen it to enable this option.",
+        "請先將 TidyStage 移到「應用程式」，再重新開啟。",
+      ),
+      unsupported: L(
+        "Add TidyStage to Login Items in System Preferences.",
+        "請在「系統偏好設定」的「登入項目」加入 TidyStage。",
+      ),
+      approve: L(
+        "Allow TidyStage in System Settings.",
+        "請在「系統設定」中允許 TidyStage。",
+      ),
+    }[value] || "";
+  const disabled = !["off", "on", "approve"].includes(value);
+  target.innerHTML = `<div class="loginrow"><div class="grow"><b id="loginLabel">${L("Open at Login", "登入時開啟")}</b>
+ <small>${message || L("Close the window to keep tracking. Quit from the menu bar to stop.", "關閉視窗後會繼續追蹤。要停止，請從選單列結束 TidyStage。")}</small></div>${value === "approve" ? button("watchLogin", L("Settings", "設定"), "", "border") : `<button type="button" role="switch" class="loginSwitch" data-go="watchLogin" aria-labelledby="loginLabel" aria-checked="${value === "on"}" ${disabled ? "disabled" : ""}><i></i></button>`}</div>`;
+};

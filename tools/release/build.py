@@ -233,6 +233,8 @@ def mac():
         "WebKit",
         "-framework",
         "CoreServices",
+        "-framework",
+        "ServiceManagement",
         DESK / "mac/TidyStage.m",
         "-o",
         binary / "TidyStage",

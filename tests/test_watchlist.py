@@ -5,7 +5,7 @@ import time
 import unittest
 from pathlib import Path
 
-from desktop.worker import Session, Problem
+from desktop.worker import Problem, Session
 
 
 class WatchListTest(unittest.TestCase):
