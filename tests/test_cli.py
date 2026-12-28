@@ -71,6 +71,21 @@ class FileTests(unittest.TestCase):
         self.put("b", b"")
         self.assertEqual(self.report("dedup")["changes"], 1)
 
+    def test_skip_sync_and_office_inputs(self):
+        for name in ("Dropbox/report.pdf", "OneDrive - Campus/notes", "record.icloud",
+                     "Budget.xlsx", "~$Budget.xlsx", "~$st.docx", "List.docx", "ok.txt"):
+            self.put(name)
+        plan = self.report("dedup")
+        self.assertEqual((plan["files"], plan["skipped"], plan["changes"]), (1, 7, 0))
+        self.root /= "Dropbox"
+        self.call("dedup", "--apply", expected=1)
+        self.assertFalse((self.root / ".tidystage").exists())
+
+    def test_extension_cannot_route_into_sync_folder(self):
+        self.put("notes.dropbox")
+        self.call("organize", "--apply", expected=1)
+        self.assertTrue((self.root / "notes.dropbox").exists())
+
     def test_spans_multiple_chunks(self):
         body = b"a" * (1024 * 1024)
         self.put("a", body + b"x")
@@ -292,6 +307,17 @@ class FileTests(unittest.TestCase):
         with self.assertRaises(Refuse):
             journal.apply(self.root, plan)
         self.assertEqual(len(self.files()), 8)
+
+    def test_owner_created_after_preview_prevents_move(self):
+        self.put("Agenda.docx")
+        self.put("Copy.docx")
+        args = cli.build_parser().parse_args(["dedup", str(self.root)])
+        plan = cli.prepare(self.root, args)
+        self.put("~$enda.docx")
+        with self.assertRaisesRegex(Refuse, "Office"):
+            journal.apply(self.root, plan)
+        self.assertFalse(journal.history(self.root))
+        self.assertTrue((self.root / "Copy.docx").is_file())
 
     def test_reserved_names(self):
         self.put(".git/HEAD")

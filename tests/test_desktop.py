@@ -102,6 +102,35 @@ class DesktopTest(unittest.TestCase):
         with self.assertRaises(Problem):
             allowed(self.root)
 
+    def test_cleanup_skips_nested_sync_folders_and_owner_files(self):
+        for name in (
+            "OneDrive - Campus",
+            "CloudStorage",
+            "Dropbox",
+            "Mobile Documents",
+            "iCloud Drive",
+            "GoogleDrive-school",
+        ):
+            self.put(name + "/class.txt")
+        self.put("agenda.docx")
+        self.put("~$enda.docx")
+        self.put("scores.xlsx")
+        self.put("~$scores.xlsx")
+        self.put("local.txt")
+        for action in ("organize", "rename", "dedup"):
+            result = self.preview(action, recursive=True)
+            self.assertEqual((result["files"], result["skipped"]), (1, 10))
+
+    def test_new_word_owner_invalidates_review(self):
+        self.put("Agenda.docx")
+        self.put("Copy.docx")
+        plan = self.preview()
+        self.put("~$enda.docx")
+        with self.assertRaisesRegex(Problem, "stale"):
+            self.apply(plan)
+        self.assertFalse((self.root / ".tidystage").exists())
+        self.assertTrue((self.root / "Copy.docx").is_file())
+
     def test_preview_does_not_create_state(self):
         self.put("a")
         self.put("b")

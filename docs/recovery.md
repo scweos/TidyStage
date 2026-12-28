@@ -6,6 +6,10 @@ Use a trusted local working copy, a separate backup and one writer at a time. Ke
 
 Select the same local folder, then choose **Undo**. Review all paths and confirm the restore. A full batch must be restored together. An edited file, an occupied original path or missing journal data stops the operation. Reselect the same folder after a restart. The sample lives only for the current session.
 
+## Working folders
+
+Cleanup skips common sync folder names even below the chosen root, `.icloud` placeholders, Office owner files (`~$`) and documents with recognized owner files. A newly detected owner file can also stop a move or undo. Close the document, wait for the editor to release it and preview again. Never delete a lock file to force an operation. Name checks can miss a renamed sync folder or an open document, and may skip a local folder named Dropbox.
+
 ## What the application records
 
 1. The planner takes a sorted snapshot. It skips links, multi-link files, special files, recognized offline placeholders, other devices and reserved metadata directories. Permission and I/O errors stop processing. An ignored directory is counted once. Skips are not an inventory.

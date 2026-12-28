@@ -31,6 +31,8 @@ from escape_file_tools.organize import organize_by_extension
 from escape_file_tools.rename import batch_rename
 from escape_file_tools.utils import (
     STATE,
+    protected_input,
+    sync_folder,
     redirected,
     root_path,
     snapshot,
@@ -87,7 +89,14 @@ def ignored(path):
     info = path.lstat()
     if redirected(info) or bool(getattr(info, "st_file_attributes", 0) & 0x6):
         return True
-    return stat.S_ISDIR(info.st_mode) and (path / ".git").exists()
+    return stat.S_ISDIR(info.st_mode) and (
+        sync_folder(path.name) or (path / ".git").exists()
+    )
+
+
+def skip_cleanup(path):
+    # The history observer still needs to observe edits and owner-file hints.
+    return ignored(path) or protected_input(path)
 
 
 def allowed(path):
@@ -144,11 +153,7 @@ def allowed(path):
         "sbin",
     }:
         raise Problem("scope")
-    if any(
-        part.casefold() in {"mobile documents", "cloudstorage", "onedrive", "dropbox"}
-        or part.casefold().startswith("onedrive - ")
-        for part in root.parts
-    ):
+    if any(sync_folder(part) for part in root.parts):
         raise Problem("cloud")
     if (
         any(part.casefold() == ".git" for part in root.parts)
@@ -440,7 +445,7 @@ class Session:
         if any(p.suffix == ".pending" for p in journal.history(self.root)):
             raise Problem("pending")
         files, skipped = snapshot(
-            self.root, settings.get("recursive") is True, exclude=ignored
+            self.root, settings.get("recursive") is True, exclude=skip_cleanup
         )
         if action == "dedup":
             return find_duplicates(self.root, files, skipped, keepers=self.keepers)

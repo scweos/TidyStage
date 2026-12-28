@@ -14,6 +14,7 @@ python3 -m tidystage undo ./handover
 
 - `dedup` includes subfolders unless `--no-recursive` is set. Equal-length candidates are read in 1 MiB chunks to compute SHA-256. The first path in lexical order stays. In the desktop app, the reviewer can choose another copy.
 - `organize` and `rename` default to the top level. Add `--recursive` to include subfolders. Organization combines source folders, lowercases extensions for folder names, and uses `no_extension` when necessary. Rename keeps parent folders. `--date` prefixes the local date. `--pattern OLD=NEW` replaces text in the generated stem.
+- Cleanup excludes known sync locations, `.icloud` files and [Office documents with owner files](recovery.md#working-folders). Close editors before scanning.
 - `--ignore` takes case-sensitive basename or relative-path globs. The desktop host applies additional exclusions to hidden files, known packages and repositories. Review counts can differ across the two interfaces.
 - `--json` emits a plan identifier, paths and sizes. Deduplication adds the keeper path and digest. `--summary` removes paths, digests and the identifier. Exit status is 0 on success, 1 on an operational error and 2 on invalid syntax. Check the status before consuming the result.
 

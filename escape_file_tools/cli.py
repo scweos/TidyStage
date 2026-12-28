@@ -10,7 +10,7 @@ from .dedup import find_duplicates
 from .journal import apply, undo_plan
 from .organize import organize_by_extension
 from .rename import batch_rename
-from .utils import Refuse, root_path, snapshot
+from .utils import Refuse, protected_input, root_path, snapshot, sync_folder
 
 
 def build_parser():
@@ -59,7 +59,9 @@ def build_parser():
 def prepare(root, args):
     if args.command == "undo":
         return undo_plan(root)
-    files, skipped = snapshot(root, args.recursive, args.ignore)
+    if any(sync_folder(p) for p in root.parts):
+        raise Refuse("Choose a local folder outside known sync locations.")
+    files, skipped = snapshot(root, args.recursive, args.ignore, exclude=protected_input)
     if args.command == "dedup":
         return find_duplicates(root, files, skipped)
     if args.command == "organize":

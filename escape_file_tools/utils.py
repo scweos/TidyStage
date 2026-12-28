@@ -152,6 +152,36 @@ def key(path):
     return unicodedata.normalize("NFC", path).casefold()
 
 
+def sync_folder(name):
+    label = name.casefold()
+    return (label in {"mobile documents", "cloudstorage", "onedrive", "dropbox",
+                      "icloud drive", "google drive"}
+            or label.startswith(("onedrive - ", "googledrive-")))
+
+
+def office_busy(path):
+    """Owner files are hints. Absence is not proof that a document is closed."""
+    if path.name.startswith("~$"):
+        return True
+    suffix = path.suffix.casefold()
+    if suffix in {".doc", ".docx", ".docm", ".dot", ".dotx", ".dotm"}:
+        cuts = (0, 1, 2)
+    elif suffix in {".xls", ".xlsx", ".xlsm", ".xlsb", ".xltx", ".xltm", ".ppt", ".pptx", ".pptm"}:
+        cuts = (0,)
+    else:
+        return False
+    return any(exists(path.with_name("~$" + path.name[i:]))
+               for i in cuts if len(path.stem) > i)
+
+
+def protected_input(path):
+    if path.name.casefold().endswith(".icloud") or path.name.startswith("~$"):
+        return True
+    if sync_folder(path.name):
+        return True
+    return office_busy(path)
+
+
 class Targets:
     """Reserve both current inputs and destinations earlier in this plan."""
     def __init__(self, root, files):
@@ -161,6 +191,9 @@ class Targets:
 
     def reserve(self, proposed, *, hold=False):
         p = PurePosixPath(proposed)
+        if not hold and (any(sync_folder(part) for part in p.parts[:-1])
+                         or p.name.startswith("~$")):
+            raise Refuse("A destination would enter a reserved or synced location.")
         n = self.next_id.get(key(proposed), 0)
         while True:
             name = (p.with_name(f"{p.stem}_{n}{p.suffix}").as_posix()

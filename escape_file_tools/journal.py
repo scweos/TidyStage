@@ -10,7 +10,7 @@ from dataclasses import replace
 
 from .dedup import digest
 from .utils import (STATE, Move, Plan, Record, Refuse, checked, exists,
-                    redirected, relative, progress)
+                    redirected, relative, progress, office_busy)
 
 HISTORY = re.compile(r"^(\d{12})\.(pending|json|undone)$")
 
@@ -115,6 +115,9 @@ def undo_plan(root):
 
 
 def verify(root, move):
+    for name in (move.source.path, move.keep, move.target):
+        if name and office_busy(checked(root, name, hold=True)):
+            raise Refuse("Close the Office document and preview again.")
     if exists(checked(root, move.target, hold=True)):
         raise Refuse("Destination occupied. Nothing will be overwritten.")
     sha = digest(root, move.source, hold=True)
