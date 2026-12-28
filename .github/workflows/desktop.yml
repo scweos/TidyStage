@@ -51,6 +51,8 @@ jobs:
         run: |
           codesign --verify --strict --deep build/desktop/mac/TidyStage.app
           build/desktop/mac/TidyStage.app/Contents/MacOS/TidyStage --self-test
+          python -B tools/release/test_mac.py
+          python -B tools/release/dmg.py
       - name: Windows WebView2 and embedded runtime
         if: runner.os == 'Windows'
         shell: pwsh

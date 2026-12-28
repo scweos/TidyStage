@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tidystage"
-version = "0.4.0b1"
+version = "0.5.0b1"
 description = "A lightweight, open-source duplicate file finder with reversible cleanup."
 readme = "README.md"
 requires-python = ">=3.8"
@@ -21,8 +21,8 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Repository = "https://github.com/scweos/Escape-file-tools"
-Issues = "https://github.com/scweos/Escape-file-tools/issues"
+Repository = "https://github.com/scweos/TidyStage"
+Issues = "https://github.com/scweos/TidyStage/issues"
 
 [project.scripts]
 tidystage = "escape_file_tools.cli:main"
