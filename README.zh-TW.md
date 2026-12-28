@@ -1,6 +1,14 @@
 # TidyStage
 
-**輕量、開放原始碼的重複檔案比對與清理工具。**
+**找出重複檔案，選擇要保留的副本。改變心意時，整批都能復原。**
+
+[**試用 8 份範例檔案**](https://scweos.github.io/TidyStage/?lang=zh-TW#try) · [**追溯 Word 修訂版**](https://scweos.github.io/TidyStage/?lang=zh-TW#history) · [互動技術案例](https://scweos.github.io/TidyStage/?lang=zh-TW) · [English](README.md)
+
+交接課程資料時，兩份同名的 `agenda.txt` 分別寫著 204 和 206 教室。另一份電子郵件附件 `welcome.txt` 的內容卻和其中一份完全相同。你會留下哪一份？
+
+[![比對課程資料，確認移動位置並整批復原](docs/desktop.gif)](https://scweos.github.io/TidyStage/?lang=zh-TW#try)
+
+網頁只使用模擬檔案，免安裝，也不用上傳檔案。試著按「改留這份」保留郵件附件，再確認移動位置。暫存副本後，按「預覽復原內容」並整批復原。最後按「核對 8 份檔案」，就能逐一檢查原始路徑與 SHA-256 摘要。
 
 TidyStage 先依檔案大小分組，再比對 SHA-256 摘要。你可以指定要留下哪一份，逐一核對移動位置後，將其他副本移到本機暫存區。需要時，可整批復原。
 
@@ -8,7 +16,11 @@ TidyStage 先依檔案大小分組，再比對 SHA-256 摘要。你可以指定�
 
 [English](README.md) · [復原說明](docs/recovery.md) · [程式架構](docs/engineering.md) · [參與開發](CONTRIBUTING.md) · [MIT 授權](LICENSE)
 
-## 查看檔案來源
+## 另存新檔後，能找出原稿嗎？
+
+在 [Word 範例](https://scweos.github.io/TidyStage/?lang=zh-TW#history)選取 **#02**，切換「紀錄 A」與「紀錄 B」。兩組紀錄中的四份文件完全相同，只有紀錄 A 是從 **#01** 另存新檔。單靠檔案內容，無法判定修改自哪一份副本。
+
+此範例記錄每一次操作。實際使用時，桌面版可能漏掉部分操作。**0 號檔案是這段紀錄裡最早觀察到的檔案。** 如果有多份可能的來源，程式會保留疑問。推測的來源不會用來決定哪些檔案要移到暫存區。
 
 選「版本」→「選擇資料夾」→「開始追蹤」。接著照常使用 Finder、Word 或 Excel。選取修訂版，就能查看直接來源與最早記錄的檔案。虛線表示推測。
 
@@ -22,35 +34,21 @@ TidyStage 先依檔案大小分組，再比對 SHA-256 摘要。你可以指定�
 
 在 Mac 上，關閉視窗後仍會繼續追蹤。從選單列選「結束 TidyStage」才會全部停止。若要登入後自動啟動，請先把 TidyStage 拖到「應用程式」，從那裡開啟，再到選單列勾選「登入時開啟」（macOS 13 以上）。若系統要求核准，請在「系統設定」允許這個登入項目。
 
-## 該留下哪一份？
-
-交接課程資料時，兩份同名的 `agenda.txt` 分別寫著 204 和 206 教室。另一份電子郵件附件 `welcome.txt` 的內容，反而跟其中一份完全相同。你會留下哪一份？
-
-**[試用 8 份範例檔案](docs/try.html)** · [互動技術案例](docs/index.html)
-
-[追溯 Word 檔的來源](experiments/origin/index.html) · [實驗說明與驗證方式](experiments/origin/README.md)
-
-網頁實驗使用模擬檔案。要追蹤自己的資料夾，請用桌面版。
-
-在電腦上開啟 TidyStage，從右上角的語言選單選擇 **繁體中文（臺灣）**，再選 **試用範例**。程式會在暫存資料夾建立 8 份檔案。試著把郵件附件留在原處，將另一份副本移到暫存區，再按 **復原**。最後一批復原後，程式會逐一核對這 8 份檔案的路徑與內容。
-
-![比對課程資料，檢查預計移動的檔案，再復原整批操作](docs/desktop.gif)
-
 ## 如何開啟
 
-目前為 **0.5.0b1 測試版**，尚未公開發行。Mac 版僅有本機臨時簽章，尚未完成 Apple 公證。
+目前提供 **0.5.0b1 原始碼和網頁試用版**。以下說明供自行建置桌面版時參考。Mac 版僅有本機臨時簽章，尚未完成 Apple 公證。[桌面版測試紀錄](https://github.com/scweos/TidyStage/actions/workflows/desktop.yml)
 
 右上角的語言選單提供美式英文、繁體中文（臺灣）、法文和烏克蘭文。下次開啟時會沿用上次的選擇。
 
 | 作業系統 | 開啟方式 | 測試進度 |
 | --- | --- | --- |
 | macOS 12 以上，Apple 晶片或 Intel 處理器 | 開啟 DMG，將 **TidyStage** 拖到「應用程式」。退出磁碟映像檔後，從「應用程式」開啟。 | 已在 macOS 15.8 的 Apple 晶片與 Rosetta 環境測試。僅有本機臨時簽章。 |
-| Windows 10 或 11，x64 | 選擇「全部解壓縮」。保留同一層的 `runtime` 資料夾，再按兩下 **TidyStage.exe**。需要 [Microsoft Edge WebView2 執行階段](https://developer.microsoft.com/microsoft-edge/webview2/)。 | 已交叉編譯，尚待 Windows 實機測試與發行者簽章。 |
-| Debian 12 或 Ubuntu 24.04 桌面版 | 用系統的軟體安裝程式開啟 `.deb`，一併安裝相依套件，再從應用程式選單開啟 **TidyStage**。 | 已檢查套件結構，尚待實機安裝與操作測試。 |
+| Windows 10 或 11，x64 | 選擇「全部解壓縮」。保留同一層的 `runtime` 資料夾，再按兩下 **TidyStage.exe**。需要 [Microsoft Edge WebView2 執行階段](https://developer.microsoft.com/microsoft-edge/webview2/)。 | 已在 Windows Server 2022 通過 WebView2 復原測試，尚未取得發行者簽章。 |
+| Debian 12 或 Ubuntu 24.04 桌面版 | 用系統的軟體安裝程式開啟 `.deb`，一併安裝相依套件，再從應用程式選單開啟 **TidyStage**。 | 已在 Ubuntu 24.04 安裝，並以虛擬螢幕通過 GTK 復原測試。Debian 尚待驗證。 |
 
 macOS 與 Windows 版內含 Python。Linux 版使用系統的 Python、GTK 3 和 WebKitGTK 4.1。若系統攔下未經驗證的程式，請先使用離線示範，或等候完成簽章的版本。
 
-**也可以先用瀏覽器試做。** 下載[免安裝試用頁](docs/try.html)，用瀏覽器開啟。按「查看檔案」就能讀取範例內容，按「SHA-256」就能查看完整摘要。 下載[離線互動案例](docs/index.html)後開啟，修改一個位元組，觀察重複群組的變化，再核對 22 組 Python 實測結果。網頁只在記憶體中處理範例。桌面程式會依照你確認的內容移動檔案。
+在[比對範例](https://scweos.github.io/TidyStage/?lang=zh-TW#demo)把郵件附件中的 204 改成 205，觀察重複群組的變化，再核對 22 組 Python 實測結果。網頁可下載成單一 HTML 檔案，離線操作。
 
 ## 整理自己的檔案
 

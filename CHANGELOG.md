@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased
+
+- Skip recognized sync folders below the selected root and documents with matching Office owner files. Recheck owner files before moving a document.
+- Compare two histories of the same four Word files. After undo in the browser, inspect all eight sample digests and save the results as JSON.
+- Check both examples offline at phone and desktop widths. Add a separate Mac signing rehearsal and notarization checks.
+
 ## 0.5.0b1 · Background tracking
 
 - Track separate local folders at the same time. Pause, resume or remove each one independently.

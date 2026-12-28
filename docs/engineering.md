@@ -26,14 +26,14 @@ The [journal](../escape_file_tools/journal.py) stores the manifest before the fi
 
 | Check | Recorded local result | Scope |
 | --- | --- | --- |
-| Unit and protocol tests | 55 passed on each of Python 3.9.6 and 3.12.16 | macOS, local fixtures |
+| Unit and protocol tests | 94 passed on each of Python 3.9.6 and 3.12.16 | macOS, local fixtures |
 | Desktop self-test | Both native arm64 and translated x86_64 completed the eight-file sample | macOS 15.8 on one Apple silicon Mac |
 | Offline case | 22 of 22 previews matched captured Python output in both languages | Same fixtures, rendered in Microsoft Edge |
 | File restoration | 1,200 original paths and contents after each of three separate undo operations | Small generated files on a local volume |
 
 The [larger check](../tools/verify_roundtrip.py) creates 240 sets of three 64-byte files and 480 files with distinct sizes. Within each set two files match. The third has the same length and different bytes. The test checks the target contents, compares executed moves to the preview, reverses the batch, then compares paths and digests to the initial map. Recovery metadata is outside that comparison. [Recorded counts](roundtrip.json)
 
-These checks do not establish throughput, crash resilience on every filesystem, adoption by a school or time savings. Windows and Linux package testing still needs to run in their respective desktop environments. A clean machine with an independently downloaded copy is the next useful test.
+These checks do not establish throughput, crash resilience on every filesystem, adoption by a school or time savings. [Hosted package tests](https://github.com/scweos/TidyStage/actions/workflows/desktop.yml) run the macOS app, the Windows WebView2 host and the installed Ubuntu package. Testing a signed download on clean consumer machines is still pending.
 
 [Desktop source](../desktop) · [CLI architecture](architecture.svg) · [Build instructions](../CONTRIBUTING.md)
 

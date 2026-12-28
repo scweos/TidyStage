@@ -1,56 +1,54 @@
 # TidyStage
 
-**A lightweight, open-source duplicate file finder with reversible cleanup.**
+**Find duplicate files, choose which copy stays and undo the whole batch.**
 
-TidyStage compares file sizes first, then checks matching candidates with SHA-256. Pick the copy you want to keep. Review each move before sending the others to a local holding folder. Undo the batch if you change your mind.
+[**Try 8 files**](https://scweos.github.io/TidyStage/#try) · [**Trace a Word revision**](https://scweos.github.io/TidyStage/#history) · [How it works](https://scweos.github.io/TidyStage/#architecture) · [繁體中文（臺灣）](README.zh-TW.md)
 
-**Staging keeps every copy on disk and frees no space.** Work on a backed-up local folder. File grouping and batch renaming are optional tools.
+Two schedules named `agenda.txt` list different rooms. An attachment named `welcome.txt` matches one of them exactly. TidyStage checks the contents before you choose what to keep.
 
-[繁體中文（臺灣）](README.zh-TW.md) · [Recovery guide](docs/recovery.md) · [How the engine works](docs/engineering.md) · [Build and test](CONTRIBUTING.md) · [MIT](LICENSE)
+[![Review two matching pairs, stage the copies and restore the original paths](docs/desktop.gif)](https://scweos.github.io/TidyStage/#try)
 
-## Trace a revision
+The browser examples use invented files. No account, installation or upload is needed. **The desktop app moves copies to a holding folder. Staging frees zero bytes.**
 
-Choose **Versions → Choose folder → Start tracking**. Continue working in Finder, Word or Excel. Open the revised file’s entry to see its likely source and first recorded file. Dashed lines mark uncertain links. File 0 is the earliest record available.
+## Try a cleanup
 
-On macOS, enable **Add Finder copy IDs** to distinguish identical copies. This writes a hidden attribute that may travel with the file. Tracking works without IDs. [Privacy, evidence and limits](docs/versions.md)
+1. In the [course handover](https://scweos.github.io/TidyStage/#try), keep the email attachment. Select **Review changes** and check the two destinations.
+2. Choose **Stage copies**, then **Review undo**. Confirm the restore and select **Check all 8 files**. Expand a filename to compare the original and restored SHA-256 digests.
+3. In the [comparison](https://scweos.github.io/TidyStage/#demo), change Room 204 to 205. One byte changes. One matching pair disappears.
 
-![A Word revision, its source copy and the first recorded file](docs/versions-en.png)
+The [Python engine](docs/engineering.md) groups files by size, then computes SHA-256 for equal-size candidates. The browser uses the same fixtures in memory. [Compare 22 previews with recorded Python runs](https://scweos.github.io/TidyStage/#demo) or save the page as a single offline HTML file.
 
-## Keep folders in view
+## Which copy did you edit?
 
-Choose **Versions → Folders → Add folder** and start tracking each folder once. Each gets its own history. Switching views or using the sample leaves the other folders running. Select a folder to pause or resume it.
+[Open the Word example](https://scweos.github.io/TidyStage/#history). Keep **#02** selected and switch between **History A** and **History B**. The four documents are identical across both histories. Only one history includes a step through **#01**.
 
-On a Mac, close the window to keep tracking from the menu bar. **Quit TidyStage** stops all observers. To start automatically after you sign in, move the app to **Applications**, open it there and select **Open at Login** in the menu bar (macOS 13 or later). If macOS requests approval, allow the login item in System Settings.
+The experiment records every edit. The desktop app can miss events. **File 0 is the earliest recorded file.** A dashed line indicates a possible source. When several files fit, the app leaves the choice open. A possible source never qualifies a file for cleanup.
 
-## Which copy should stay?
+[![A Word revision, its source copy and the first recorded file](docs/versions-en.png)](https://scweos.github.io/TidyStage/#history)
 
-Two files named `agenda.txt` give different room numbers. A third file, `welcome.txt`, matches one of them byte for byte. Which copy belongs in the course folder?
+### On the desktop
 
-**[Open the eight-file sample](docs/try.html)** · [Technical case study](docs/index.html)
+Choose **Versions → Folders → Add folder** and start tracking each folder once. Work as usual in Finder, Word or Excel. Each folder has its own history. You can pause or remove it at any time.
 
-[Trace a Word revision](experiments/origin/index.html) · [How the sample histories work](experiments/origin/README.md)
+On macOS, closing the window keeps tracking active in the menu bar. **Quit TidyStage** stops all observers. To start at sign-in, move the app to **Applications**, open it there and select **Open at Login** on macOS 13 or later.
 
-The browser experiment uses generated files. Desktop tracking runs separately.
-
-On the desktop, open TidyStage and choose **Try a sample**. It creates eight files in a temporary folder. Keep the attachment, stage the other copy, then choose **Undo**. TidyStage checks all eight paths and contents after the last undo.
-
-![TidyStage desktop comparing course documents, reviewing two proposed moves and restoring the original files](docs/desktop.gif)
+**Add Finder copy IDs** on macOS is optional. It writes an extended attribute that can travel with a file. [What the app records](docs/versions.md) · [How the experiment works](experiments/origin/README.md) · [Recovery guide](docs/recovery.md) · [MIT license](LICENSE)
 
 ## Getting started
 
-**0.5.0b1 · Local test build.** The Mac disk image has an ad hoc signature and has not been notarized. No public release is available yet.
+**0.5.0b1 · Source preview.** [Try it online](https://scweos.github.io/TidyStage/#try) or [build from source](CONTRIBUTING.md#desktop-builds). The instructions below are for locally built packages. There is no signed desktop download yet.
+
+[Desktop test runs](https://github.com/scweos/TidyStage/actions/workflows/desktop.yml) exercise the packaged app using temporary files. Clean desktop installations and interactive file choosers still need testing.
 
 Use the language menu at the top right for **English (US)**, **繁體中文（臺灣）**, **Français** or **Українська**. TidyStage remembers your choice on this device.
 
 | System | Open the application | Verification |
 | --- | --- | --- |
 | macOS 12 or later, Apple silicon or Intel | Open the DMG, drag **TidyStage** into **Applications**, eject the image and open the installed app. | Tested on macOS 15.8 using Apple silicon and Rosetta. Ad hoc signature only. |
-| Windows 10/11, x64 | Extract **all** files. Keep `runtime` beside **TidyStage.exe**, then double-click the app. Requires [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). | Cross-compiled. Native testing and publisher signing pending. |
-| Debian 12 or Ubuntu 24.04 desktop | Open the `.deb` in the system installer, install its dependencies, then open **TidyStage** from Applications. | Package structure checked. Installation and GTK runtime testing pending. |
+| Windows 10/11, x64 | Extract **all** files. Keep `runtime` beside **TidyStage.exe**, then double-click the app. Requires [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). | The packaged app ran the WebView2 recovery test on Windows Server 2022. Publisher signing is pending. |
+| Debian 12 or Ubuntu 24.04 desktop | Open the `.deb` in the system installer, install its dependencies, then open **TidyStage** from Applications. | The package installed and passed the GTK recovery test on Ubuntu 24.04 under a virtual display. Debian verification is pending. |
 
 The desktop packages need no command-line setup. Windows and macOS include the Python runtime. The Linux installer uses system Python, GTK 3 and WebKitGTK 4.1. If the system blocks an untrusted build, use the offline demonstration or wait for a signed release.
-
-**Prefer a browser?** Save [the eight-file exercise](docs/try.html) locally and open it in a browser. Click **View files** to read each sample. Choose **SHA-256** to see the digest for a matching pair. In [the technical case study](docs/index.html), try a second experiment. Change one byte to see a duplicate group disappear. Check 22 browser previews against recorded Python runs. This page operates on samples in memory. The desktop app works on disk.
 
 ## A first pass through your own folder
 
@@ -90,6 +88,6 @@ The second command creates 1,200 small synthetic files, runs each operation and 
 
 ## Help improve the next build
 
-What would stop you from acting on a preview? A useful report includes an invented folder tree, your platform and the move you expected. Leave out real records, screenshots with names and local journals. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
+[Tell us where the sample was unclear](https://github.com/scweos/TidyStage/issues/new?template=trial.md). What would stop you from acting on a preview? A useful report includes an invented folder tree, your platform and the move you expected. Leave out real records, screenshots with names and local journals. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
 
 TidyStage continues [Escape File Tools](https://github.com/scweos/Escape-file-tools/tree/bfc46e036e1808a424544849a481b9e1e73153ab). [Change history](CHANGELOG.md)
